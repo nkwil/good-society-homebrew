@@ -21,6 +21,7 @@ import { openLetterComposer } from './letter-composer.js';
 import { profilePic, profileName } from '../helpers/profile-pic.js';
 import { SEAL_TYPES, scriptFontFamily } from '../constants.js';
 import { parchmentVariantFor } from '../helpers/parchment.js';
+import { viewerOwns } from '../helpers/player-preview.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -91,10 +92,10 @@ export class EpistolaryWizard extends HandlebarsApplicationMixin(ApplicationV2) 
       isActive: a.id === this.actorId,
     });
     const myMajors = (game.actors?.filter(
-      (a) => a.type === 'major-character' && a.testUserPermission(game.user, 'OWNER'),
+      (a) => a.type === 'major-character' && viewerOwns(a),
     ) ?? []).map(toPickerEntry);
     const myConnections = (game.actors?.filter(
-      (a) => a.type === 'connection' && a.testUserPermission(game.user, 'OWNER'),
+      (a) => a.type === 'connection' && viewerOwns(a),
     ) ?? []).map(toPickerEntry);
     const pickerActors = [...myMajors, ...myConnections];
     if (!this.actorId && pickerActors.length) {

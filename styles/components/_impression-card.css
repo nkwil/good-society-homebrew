@@ -109,3 +109,30 @@
 .gs-impression-card__edit:hover {
   color: var(--gs-brand);
 }
+
+/* Actions row — `edit` and `remove` sit side by side. The text column is a
+ * flex COLUMN, so without this wrapper the two buttons would stack. */
+.gs-impression-card__actions {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  align-self: flex-start;
+}
+
+/* Remove reads quieter than edit until hovered, then goes to the danger
+ * colour — it deletes immediately, matching the dossier's × controls,
+ * which also delete without a confirm step. */
+.gs-impression-card__remove {
+  font-size: 13px;
+  font-style: italic;
+  color: color-mix(in srgb, var(--gs-ink) 45%, var(--gs-paper));
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color 120ms ease;
+}
+
+.gs-impression-card__remove:hover {
+  color: var(--gs-danger, #dd4242);
+}

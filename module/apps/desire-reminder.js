@@ -12,6 +12,7 @@
  */
 
 import { profileName } from '../helpers/profile-pic.js';
+import { viewerOwns } from '../helpers/player-preview.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -39,12 +40,14 @@ export class DesireReminderApp extends HandlebarsApplicationMixin(ApplicationV2)
   async _prepareContext(options) {
     const ctx = await super._prepareContext(options);
 
-    // Mirror the My Characters dock's filter: every Major the current user
-    // has OWNER permission on. GMs see everything via testUserPermission's
-    // implicit elevation; if that's noisy for a solo-GM, they can toggle the
-    // panel off in the Cabinet.
+    // Mirror the My Characters dock's filter: every Major the VIEWER has
+    // OWNER permission on. A GM sees everything via Foundry's implicit
+    // elevation; if that's noisy for a solo-GM, they can toggle the panel
+    // off in the Cabinet. `viewerOwns` resolves against the previewed
+    // player while the GM is in player-preview, so this narrows to that
+    // player's own Majors.
     const ownedMajors = (game.actors?.filter(
-      (a) => a.type === 'major-character' && a.testUserPermission(game.user, 'OWNER'),
+      (a) => a.type === 'major-character' && viewerOwns(a),
     ) ?? []);
 
     const TextEditor =

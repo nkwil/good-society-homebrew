@@ -20,6 +20,7 @@ import { openMonologueTrigger } from '../apps/monologue-overlay.js';
 import { ARCHETYPE_CHOICES } from '../data-models/major-character.js';
 import { toggleCastInclusion, castPinContext } from '../apps/cast-of-characters.js';
 import { bindImageUploadOn, setActorPortrait } from '../helpers/upload-image.js';
+import { showsGmUi, viewerOwns } from '../helpers/player-preview.js';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -49,6 +50,19 @@ const PHASE_LABELS = {
 };
 
 export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  /**
+   * Editability follows the VIEWER, not the logged-in user.
+   *
+   * While the GM previews as a player, a sheet the previewed player doesn't
+   * own becomes read-only — which is the whole point of the preview, since
+   * a GM otherwise owns every document. Outside preview `viewerOwns`
+   * resolves against `game.user`, so this is exactly Foundry's own
+   * behaviour and nothing changes.
+   */
+  get isEditable() {
+    return super.isEditable && viewerOwns(this.document);
+  }
+
   static DEFAULT_OPTIONS = {
     classes: ['good-society', 'sheet', 'actor', 'major-character'],
     // Post-MVP §4 dossier — wider for the two-page spread layout (was 720).
@@ -448,7 +462,7 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
       if (!html) return '';
       try {
         return await TE.enrichHTML(html, {
-          secrets: this.actor.isOwner,
+          secrets: viewerOwns(this.actor),
           relativeTo: this.actor,
           async: true,
         });
@@ -507,8 +521,8 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
       // Show the Active Reputation section for the GM even when empty,
       // so they always have a "+ add condition" affordance. Players only
       // see the section when conditions actually exist.
-      isGM: !!game.user?.isGM,
-      showActiveRepSection: activeConditions.length > 0 || !!game.user?.isGM,
+      isGM: showsGmUi(),
+      showActiveRepSection: activeConditions.length > 0 || showsGmUi(),
       // Pending reputation changes — tag adds/removes made in any phase,
       // surfaced as a tentative-state log on the dossier (owner + GM only).
       // Each entry has its own Undo. Cleared by the Rep Phase / Upkeep
@@ -526,7 +540,7 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
           isRemove:  e.kind === 'removed',
           tagId:     e.tagId,
         }))),
-      canSeePending: !!(this.actor.isOwner || game.user?.isGM),
+      canSeePending: !!(viewerOwns(this.actor) || showsGmUi()),
       // Private tab
       visibility: system.visibility ?? {},
       connectionActors,

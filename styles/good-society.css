@@ -176,3 +176,8 @@
  * `gs-sidebar-filtered` is added on ready for non-GM users when the
  * `playerSidebarFilter` setting is on. GM users always see the full sidebar. */
 @import './components/_sidebar-filter.css';
+
+/* Player Preview banner — GM "view as player" indicator + exit control.
+ * Body class `gs-player-preview` is added by module/helpers/player-preview.js
+ * while a preview is active. */
+@import './components/_player-preview.css';

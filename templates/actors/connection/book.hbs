@@ -237,12 +237,24 @@
                         {{localize "GOODSOCIETY.connection.impressionPlaceholder"}}
                       </p>
                     {{/if}}
-                    <button class="gs-impression-card__edit"
-                            type="button"
-                            data-action="editImpression"
-                            data-index="{{this.index}}">
-                      {{localize "GOODSOCIETY.connection.edit"}}
-                    </button>
+                    {{!-- Actions row. The remove control is a text button
+                         matching `edit` rather than the dossier's × pill
+                         gesture: this is a card, not a chip, and its only
+                         sibling control is a text link. --}}
+                    <div class="gs-impression-card__actions">
+                      <button class="gs-impression-card__edit"
+                              type="button"
+                              data-action="editImpression"
+                              data-index="{{this.index}}">
+                        {{localize "GOODSOCIETY.connection.edit"}}
+                      </button>
+                      <button class="gs-impression-card__remove"
+                              type="button"
+                              data-action="removeImpression"
+                              data-index="{{this.index}}">
+                        {{localize "GOODSOCIETY.connection.removeImpression"}}
+                      </button>
+                    </div>
                   </div>
                 </div>
               {{/each}}

@@ -329,13 +329,29 @@
             {{#if activeConditions.length}}
               <div class="dossier-active-rep__list">
                 {{#each activeConditions}}
-                  <button type="button"
-                          class="dossier-active-rep__chip dossier-active-rep__chip--{{this.system.polarity}}"
-                          data-action="openItem"
-                          data-item-id="{{this.id}}">
-                    <span class="dossier-active-rep__laurel" aria-hidden="true">{{#if (eq this.system.polarity "positive")}}▲{{else}}▼{{/if}}</span>
-                    <em>{{this.name}}</em>
-                  </button>
+                  {{!-- Wrapper mirrors the dossier-tag-pill / connection-chip
+                       pattern: two sibling <button>s share a <span>, because
+                       nesting a button inside a button is invalid HTML. The ×
+                       is GM-only — #removeCondition is GM-gated, so rendering
+                       it for players would be a button that silently does
+                       nothing. `../isGM` reaches past the {{#each}} frame. --}}
+                  <span class="dossier-active-rep__chip-wrap">
+                    <button type="button"
+                            class="dossier-active-rep__chip dossier-active-rep__chip--{{this.system.polarity}}"
+                            data-action="openItem"
+                            data-item-id="{{this.id}}">
+                      <span class="dossier-active-rep__laurel" aria-hidden="true">{{#if (eq this.system.polarity "positive")}}▲{{else}}▼{{/if}}</span>
+                      <em>{{this.name}}</em>
+                    </button>
+                    {{#if ../isGM}}
+                      <button type="button"
+                              class="dossier-active-rep__remove"
+                              data-action="removeCondition"
+                              data-item-id="{{this.id}}"
+                              title="{{localize 'GOODSOCIETY.dossier.removeConditionTitle'}}"
+                              aria-label="{{localize 'GOODSOCIETY.dossier.removeConditionTitle'}}">×</button>
+                    {{/if}}
+                  </span>
                 {{/each}}
               </div>
             {{else}}

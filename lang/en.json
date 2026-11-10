@@ -248,6 +248,7 @@
       "rolePlaceholder": "lady's maid, banker, suitor…",
       "impressions": "Impressions",
       "addImpression": "add",
+      "removeImpression": "remove",
       "impressionPlaceholder": "No impression written yet.",
       "edit": "edit",
       "noImpressions": "No impressions yet.",
@@ -2143,7 +2144,21 @@
       "startSession": "Start Session {n}",
       "endSession": "End Session {n}",
       "sessionDebriefs": "Session Debriefs…",
-      "sessionRecaps": "Session Recaps…"
+      "sessionRecaps": "Session Recaps…",
+      "playerPreview": "View as a player…"
+    },
+    "playerPreview": {
+      "dialogTitle": "View as a Player",
+      "dialogHint": "See the world as one of your players sees it, without logging out. Their ownership decides what you can see and edit. Press Escape, or use the banner, to return to your own view.",
+      "dialogLabel": "Preview as",
+      "dialogConfirm": "Start preview",
+      "eyebrow": "Viewing as",
+      "exit": "Exit preview",
+      "online": "online",
+      "offline": "offline",
+      "noPlayers": "There are no player users in this world yet. Add one in Foundry's User Management first.",
+      "noSuchUser": "That user no longer exists.",
+      "cannotPreviewGm": "Pick a player — previewing as another GM would look the same as your own view."
     },
     "session": {
       "gmOnly": "Only the GM can start or end a session.",

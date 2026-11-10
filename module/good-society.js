@@ -40,6 +40,7 @@ import { registerLetterQueueSocket } from './helpers/letter-queue.js';
 import { registerNovelReaderHooks, openNovelReader } from './apps/novel-reader.js';
 import { syncArrivalToCanvas } from './apps/arrival.js';
 import { renderCabinet } from './apps/cabinet.js';
+import { register as registerPlayerPreview } from './helpers/player-preview.js';
 import { openNovelPhasePopup } from './apps/novel-phase-popup.js';
 import { refreshEventCommandCenter } from './apps/event-command-center.js';
 import { openPregameChecklist, maybeAutoOpenPregameChecklist } from './apps/pregame-checklist.js';
@@ -945,6 +946,9 @@ Hooks.once('ready', async () => {
   // Inject the Cycle Phase HUD strip above the scene navigation.
   initCycleHud();
 
+  // Player Preview — Escape-to-exit shortcut for the GM's "view as player" mode.
+  registerPlayerPreview();
+
   // Wire hover-tooltip system for all [data-tooltip-key] elements.
   initTooltipSystem();
 
@@ -1010,6 +1014,42 @@ Hooks.on('deleteActor', () => {
 });
 // Mirror speaker-changed events from the chat-input switcher.
 Hooks.on('goodSociety.activeSpeakerChanged', () => renderDock());
+
+/* ── Player Preview refresh ──────────────────────────────────────────
+ *
+ * Entering or leaving preview changes what every surface should render,
+ * so sweep them all. This lives here rather than in
+ * `module/helpers/player-preview.js` because this file already imports
+ * every surface — putting it in the helper would create import cycles
+ * (cabinet → player-preview → cabinet).
+ *
+ * Open ApplicationV2 windows are re-rendered generically so surfaces we
+ * add later are picked up without having to remember to list them here.
+ */
+Hooks.on('goodSociety.playerPreviewChanged', () => {
+  // Body-class driven surfaces.
+  try { applySidebarFilter(); } catch (err) { console.warn('GS | preview: sidebar filter failed:', err); }
+
+  // Scene controls re-evaluate their `visible` predicates on render.
+  try { ui.controls?.render(); } catch (err) { console.warn('GS | preview: scene controls failed:', err); }
+
+  // Peripheral surfaces that compute their own rows from ownership.
+  try { renderDock(); } catch (err) { console.warn('GS | preview: dock failed:', err); }
+  try { renderCabinet(); } catch (err) { console.warn('GS | preview: cabinet failed:', err); }
+  try { renderCycleHud(); } catch (err) { console.warn('GS | preview: cycle HUD failed:', err); }
+  try { renderDesireReminder(); } catch (err) { console.warn('GS | preview: desire reminder failed:', err); }
+  try { getDashboard()?.rendered && getDashboard().refreshAndReset(); }
+  catch (err) { console.warn('GS | preview: dashboard failed:', err); }
+
+  // Every other open window, including actor/item sheets whose isEditable
+  // and enriched-secrets output both depend on the viewer.
+  for (const app of foundry.applications.instances?.values() ?? []) {
+    if (!app?.rendered) continue;
+    if (app.constructor?.name === 'ArrivalApp') continue;  // purely decorative
+    try { app.render(); } catch { /* a surface that refuses to re-render is not fatal */ }
+  }
+});
+
 
 // Re-render the organizer on relevant world events. It lists every character
 // actor (not just scene tokens), plus a per-row "on scene" indicator, so it

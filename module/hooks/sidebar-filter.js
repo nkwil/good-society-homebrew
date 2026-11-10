@@ -20,17 +20,21 @@
  * Per post-MVP §17 body class registry.
  */
 
+import { showsGmUi } from '../helpers/player-preview.js';
+
 const SCOPE = 'good-society-homebrew';
 const SETTING_KEY = 'playerSidebarFilter';
 const BODY_CLASS = 'gs-sidebar-filtered';
 
 /**
- * Read the current setting and toggle the body class to match. GM users
- * never carry the class regardless of the setting — they always see the
- * full sidebar.
+ * Read the current setting and toggle the body class to match. GMs never
+ * carry the class regardless of the setting — they always see the full
+ * sidebar — EXCEPT while previewing as a player, where the whole point is
+ * to see the narrowed player sidebar. Hence `showsGmUi()` rather than
+ * `game.user.isGM`.
  */
 export function applySidebarFilter() {
-  if (game.user?.isGM) {
+  if (showsGmUi()) {
     document.body.classList.remove(BODY_CLASS);
     return;
   }

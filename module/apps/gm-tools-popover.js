@@ -21,6 +21,7 @@ import { openCastManager } from './cast-of-characters.js';
 import { returnToSplash } from '../hooks/scene-controls.js';
 import { startSession, endSession, isSessionActive, currentSessionNumber } from '../helpers/session-mechanism.js';
 import { openSessionRecaps } from './session-recaps.js';
+import { promptPlayerPreview } from '../helpers/player-preview.js';
 
 const NS = 'good-society-homebrew';
 
@@ -80,6 +81,14 @@ function _tools() {
       label: game.i18n.localize('GOODSOCIETY.gmToolsPopover.sessionLog'),
       icon: 'fa-solid fa-book-bookmark',
       action: () => openSessionLogPreview(),
+    },
+    {
+      // Sits just above "return to splash" — both are "change what I'm
+      // looking at" actions rather than world-state actions.
+      key: 'player-preview',
+      label: game.i18n.localize('GOODSOCIETY.gmToolsPopover.playerPreview'),
+      icon: 'fa-solid fa-eye',
+      action: () => promptPlayerPreview(),
     },
     {
       key: 'splash',

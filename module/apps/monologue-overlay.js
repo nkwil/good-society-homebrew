@@ -24,6 +24,7 @@ import { postMonologueCard } from '../helpers/chat-cards.js';
 import { themedWrap } from '../helpers/themed-wrap.js';
 import { monologueFolder, entryFlags } from '../helpers/journal-folders.js';
 import { minimizeOtherWindowsForFocus } from '../hooks/window-controls.js';
+import { showsGmUi, viewerOwns, effectiveUser } from '../helpers/player-preview.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -75,10 +76,14 @@ export class MonologueOverlayApp extends HandlebarsApplicationMixin(ApplicationV
     const spender = state.spenderActorId ? game.actors?.get(state.spenderActorId) : null;
     const target  = state.targetActorId  ? game.actors?.get(state.targetActorId)  : null;
 
-    const localUserId = game.user?.id;
-    const isTarget = target?.testUserPermission?.(game.user, 'OWNER') ?? false;
+    // Previewed user while the GM is in player-preview, else game.user.
+    const localUserId = effectiveUser()?.id;
+    const isTarget = viewerOwns(target);
     const isSpender = !isTarget && state.byUserId === localUserId;
-    const isGM = !!game.user?.isGM;
+    const isGM = showsGmUi();
+    // Presentation-level: while the GM previews as a player, they fall
+    // through to 'audience' like any other onlooker. The writer dispatch
+    // in _persistMonologueComplete stays on real `game.user.isGM`.
     // Target offline / no local owner / not GM → role is "audience" (read-only).
     const role = isTarget ? 'target' : isSpender ? 'spender' : isGM ? 'gm' : 'audience';
 

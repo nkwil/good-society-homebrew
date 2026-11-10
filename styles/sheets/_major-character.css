@@ -1370,25 +1370,44 @@
   color: var(--gs-danger, #dd4242);
 }
 
-/* GM remove "x" — small ghost button inside the chip. */
-.dossier-active-rep__remove {
+/* Chip wrapper — holds the chip button and its × as siblings (a button
+ * cannot legally nest inside a button). Same shape as
+ * .dossier-connection-chip-wrap. */
+.dossier-active-rep__chip-wrap {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  font-family: var(--gs-ui);
-  font-size: 15px;
-  font-style: normal;
-  color: color-mix(in srgb, var(--gs-ink) 50%, var(--gs-paper));
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-  margin-left: 4px;
 }
+
+/* GM remove "×". Collapsed to zero width so it stays out of the chip's
+ * visual weight, expanding on wrapper hover — deliberately identical to
+ * .dossier-tag-pill__delete and .dossier-connection-chip__delete so the
+ * gesture is learned once and reused everywhere on the dossier.
+ *
+ * (An earlier always-visible version of this rule sat here unused while
+ * the markup was missing; it has been replaced rather than kept, so the
+ * dossier never shows a third, inconsistent delete affordance.) */
+.dossier-active-rep__remove {
+  width: 0;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: color-mix(in srgb, var(--gs-ink) 75%, var(--gs-paper));
+  font-family: var(--gs-ui);
+  font-size: 16px;
+  font-style: normal;
+  line-height: 1;
+  padding: 0;
+  transition: width 120ms ease, padding 120ms ease, color 120ms ease;
+}
+
+.dossier-active-rep__chip-wrap:hover .dossier-active-rep__remove {
+  width: 22px;
+  padding: 0 4px;
+}
+
 .dossier-active-rep__remove:hover {
-  background: var(--gs-danger, #dd4242);
-  color: var(--gs-paper, #2a1e2b);
+  color: var(--gs-danger, #dd4242);
 }
 
 /* ── Inner conflict ledger ─────────────────────────────────────────────── */

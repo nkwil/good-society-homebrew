@@ -16,6 +16,7 @@ import {
   editRumourText,
   deleteRumour,
 } from '../helpers/rumours.js';
+import { showsGmUi } from '../helpers/player-preview.js';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ApplicationV2 }              = foundry.applications.api;
@@ -65,7 +66,7 @@ export class RumourBoard extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @override */
   async _prepareContext(options) {
     const ctx = await super._prepareContext(options);
-    const isGM = game.user?.isGM ?? false;
+    const isGM = showsGmUi();
     const { active, archived } = groupRumours();
 
     return {

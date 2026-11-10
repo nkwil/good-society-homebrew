@@ -23,6 +23,7 @@ import { openRumourBoard } from './rumour-board.js';
 import { openPublicInfoCard } from './public-info-card.js';
 import { postSystemCard } from '../helpers/chat-cards.js';
 
+import { showsGmUi, effectiveUser } from '../helpers/player-preview.js';
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ApplicationV2 } = foundry.applications.api;
 const NS = 'good-society-homebrew';
@@ -64,7 +65,7 @@ export class PublicInfoDashboard extends HandlebarsApplicationMixin(ApplicationV
    * "Facilitator" label was confusing).
    */
   get title() {
-    const key = game.user?.isGM
+    const key = showsGmUi()
       ? 'GOODSOCIETY.dashboard.windowTitle'
       : 'GOODSOCIETY.dashboard.windowTitlePlayer';
     return game.i18n.localize(key);
@@ -102,7 +103,7 @@ export class PublicInfoDashboard extends HandlebarsApplicationMixin(ApplicationV
     root.addEventListener('click', (ev) => {
       const desireEl = ev.target.closest('.gs-dashboard__row-desire');
       if (desireEl) {
-        if (game.user?.isGM) {
+        if (showsGmUi()) {
           const row = desireEl.closest('[data-actor-id]');
           const actor = row ? game.actors?.get(row.dataset.actorId) : null;
           if (actor) openRevealControl(actor, 'desire', desireEl);
@@ -117,7 +118,7 @@ export class PublicInfoDashboard extends HandlebarsApplicationMixin(ApplicationV
       // Otherwise open the public-info card (read-only public face) so we
       // don't trip Foundry's "no permission" notification on every click.
       const canView = actor.testUserPermission(
-        game.user,
+        effectiveUser(),
         CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER,
       );
       if (canView) {

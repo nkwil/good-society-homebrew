@@ -17,6 +17,7 @@
  */
 
 import { openActionsCheatSheet } from '../apps/actions-cheat-sheet.js';
+import { showsGmUi, viewerOwns } from '../helpers/player-preview.js';
 
 const TEMPLATE = 'systems/good-society-homebrew/templates/components/speaking-as.hbs';
 const LOG_PREFIX = '[good-society Speaking-As]';
@@ -44,7 +45,7 @@ function _buildContext() {
   const SPEAKER_TYPES = new Set(['major-character', 'connection', 'npc']);
   const myMajors = game.actors?.filter(a =>
     SPEAKER_TYPES.has(a.type) &&
-    (game.user?.isGM || a.testUserPermission(game.user, 'OWNER'))
+    (showsGmUi() || viewerOwns(a))
   ) ?? [];
 
   const activeMajor = myMajors.find(a => a.id === activeSpeakerActorId) ?? null;

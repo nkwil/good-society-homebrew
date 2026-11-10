@@ -20,6 +20,7 @@
 
 import { themedWrap } from '../helpers/themed-wrap.js';
 import { profilePic } from '../helpers/profile-pic.js';
+import { showsGmUi } from '../helpers/player-preview.js';
 
 const DISMISS_GRACE_MS = 200;
 const FADE_MS = 100;
@@ -106,7 +107,7 @@ function _buildCardData(placeable) {
     : null) ?? placeableActor;
   const actor = worldActor;
 
-  const isGM = game.user?.isGM;
+  const isGM = showsGmUi();
 
   // Resolve EXPLICIT active persona only (no primary/first fallback). The
   // data-model getter falls back to "any persona," which makes "true

@@ -1,0 +1,89 @@
+/* Player Preview banner — the GM's "you are looking through someone
+ * else's eyes" indicator, and the only always-available way back out.
+ *
+ * Per §16: anything parented into Foundry's chrome chain must set
+ * pointer-events explicitly. This banner is parented to <body> rather
+ * than into the sidebar, but it sets pointer-events: auto on itself and
+ * its children anyway — cheap insurance against an ancestor rule, and the
+ * exit button MUST be clickable under every circumstance.
+ *
+ * z-index 9000: above every system surface (sheet-anchored popovers sit
+ * at 500, the monologue overlay at 35) and below rule tooltips at 10000,
+ * so a tooltip can still be read over the banner. The banner must never
+ * be occluded — if the GM can't see it, they can't get out.
+ *
+ * House palette, hardcoded: this is always-house chrome and must not pick
+ * up a character theme's cascade (a dark-paper theme would render the
+ * terracotta band unreadable).
+ */
+
+.gs-player-preview-banner {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  pointer-events: auto;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 18px;
+
+  background: #8a3e26;                    /* --gs-headers, deep terracotta */
+  color: #F4ECD8;                         /* --gs-paper-warm */
+  border: 0.5px solid #C9A55C;            /* --gs-metallic */
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+
+  font-family: var(--gs-body);
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: none;                       /* Rule 7: letterpress, no blur */
+}
+
+.gs-player-preview-banner * {
+  pointer-events: auto;
+}
+
+.gs-player-preview-banner__eyebrow {
+  font-family: var(--gs-ui);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.gs-player-preview-banner__name {
+  font-family: var(--gs-display);
+  font-style: italic;
+  font-size: 15px;
+}
+
+.gs-player-preview-banner__exit {
+  background: transparent;
+  color: #F4ECD8;
+  border: 0.5px solid rgba(244, 236, 216, 0.55);
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-family: var(--gs-ui);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.gs-player-preview-banner__exit:hover {
+  background: rgba(244, 236, 216, 0.14);
+  border-color: #F4ECD8;
+}
+
+/* Nudge Foundry's scene navigation down so the banner doesn't cover it.
+ * The banner measures ~37px tall (7px padding + 1px border + 13px line box,
+ * with the 15px display-italic name setting the line height); 44px clears it
+ * with a few px of breathing room. Only applies while previewing — the class
+ * is removed on exit. */
+body.gs-player-preview #navigation,
+body.gs-player-preview #scene-navigation {
+  margin-top: 44px;
+}

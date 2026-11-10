@@ -14,6 +14,7 @@ import { profileName, explicitPersona } from '../helpers/profile-pic.js';
 import { SEAL_TYPES, SCRIPT_FONTS, scriptFontFamily } from '../constants.js';
 import { parchmentVariantFor } from '../helpers/parchment.js';
 import { queueLetter } from '../helpers/letter-queue.js';
+import { viewerOwns } from '../helpers/player-preview.js';
 
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api;
 
@@ -94,7 +95,7 @@ export function openLetterComposer(fromActorId = null, options = {}) {
     const sendable = actor?.type === 'major-character'
       || actor?.type === 'connection'
       || actor?.type === 'npc';
-    if (actor?.isOwner && sendable) {
+    if (viewerOwns(actor) && sendable) {
       _composer._state.fromActorId = fromActorId;
     }
   }
@@ -188,7 +189,7 @@ export class LetterComposer extends HandlebarsApplicationMixin(ApplicationV2) {
     // correspondence from any NPC. A player only sees an NPC here if a GM
     // explicitly granted them ownership of it.
     const ownedActors = game.actors
-      .filter(a => a.isOwner && (a.type === 'major-character' || a.type === 'connection' || a.type === 'npc'))
+      .filter(a => viewerOwns(a) && (a.type === 'major-character' || a.type === 'connection' || a.type === 'npc'))
       .map(a => {
         // Resolve persona/name via the explicit-only helpers — the data-model
         // `activePersona` getter falls back to the primary/first persona when

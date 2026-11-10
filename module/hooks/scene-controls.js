@@ -19,6 +19,7 @@ import { openRumourBoard } from '../apps/rumour-board.js';
 import { openNovelReader } from '../apps/novel-reader.js';
 import { openCastOfCharacters } from '../apps/cast-of-characters.js';
 import { openGmToolsPopover, findGmToolsAnchor } from '../apps/gm-tools-popover.js';
+import { showsGmUi } from '../helpers/player-preview.js';
 
 /**
  * Drop the local canvas to the Arrival splash — without needing another
@@ -112,7 +113,7 @@ export function register() {
       icon: 'fa-solid fa-gears',
       button: true,
       onChange: () => openGmToolsPopover({ anchor: findGmToolsAnchor() }),
-      visible: game.user?.isGM,
+      visible: showsGmUi(),
     };
 
     const calendarTool = {

@@ -13,6 +13,8 @@
  * Per docs/design/31-event-timeline.md (rev. 2026-05-08).
  */
 
+import { showsGmUi } from './player-preview.js';
+
 const NS = 'good-society-homebrew';
 
 const VALID_STAGES     = ['coming-soon', 'today', 'past'];
@@ -40,7 +42,7 @@ export function isVisibleToUser(event, isGM) {
 }
 
 /** Filtered + grouped by stage. Returns { comingSoon, today, past }. */
-export function getGroupedEvents(isGM = game.user?.isGM ?? false) {
+export function getGroupedEvents(isGM = showsGmUi()) {
   const events = getEvents().filter(e => isVisibleToUser(e, isGM));
   // Sort: coming-soon and today by createdAt asc; past by concludedAt desc
   // (most recently concluded first — useful as a story log).

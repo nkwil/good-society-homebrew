@@ -1,10 +1,24 @@
 import { openFieldEditor } from '../helpers/edit-field-dialog.js';
 import { ARCHETYPE_CHOICES } from '../data-models/major-character.js';
+import { viewerOwns } from '../helpers/player-preview.js';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
 export class ReputationConditionSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+  /**
+   * Editability follows the VIEWER, not the logged-in user.
+   *
+   * While the GM previews as a player, a sheet the previewed player doesn't
+   * own becomes read-only — which is the whole point of the preview, since
+   * a GM otherwise owns every document. Outside preview `viewerOwns`
+   * resolves against `game.user`, so this is exactly Foundry's own
+   * behaviour and nothing changes.
+   */
+  get isEditable() {
+    return super.isEditable && viewerOwns(this.document);
+  }
+
   static DEFAULT_OPTIONS = {
     classes: ['good-society', 'sheet', 'item', 'reputation-condition'],
     position: { width: 380, height: 'auto' },

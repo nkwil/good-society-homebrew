@@ -32,6 +32,7 @@ import { openGmToolsPopover } from './gm-tools-popover.js';
 import { openSessionRecaps } from './session-recaps.js';
 import { openSessionGreetingComposer } from './session-greeting-composer.js';
 import { openSessionGreeting } from './session-greeting.js';
+import { showsGmUi } from '../helpers/player-preview.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -196,7 +197,7 @@ export class CabinetApp extends HandlebarsApplicationMixin(ApplicationV2) {
    *   - `gmOnly`   — only for GM users
    */
   _activeSurfaces() {
-    const isGM = !!game.user?.isGM;
+    const isGM = showsGmUi();
     return COWORK_SURFACES.filter(s => {
       if (s.gmOnly && !isGM) return false;
       if (s.ifModule && !game.modules?.get(s.ifModule)?.active) return false;

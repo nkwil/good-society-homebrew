@@ -5,6 +5,46 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) loosely; the
 project follows semantic versioning where it makes sense for a Foundry
 system.
 
+## [0.1.42] — 2026-11-09
+
+> Versions 0.1.1–0.1.41 were released without changelog entries; this file
+> resumes here.
+
+### Added
+
+- **Player Preview** — the GM can view the world as a specific player without
+  logging out. GM Tools → "View as a player…", pick a player, and every system
+  surface re-renders from their point of view: GM-only tools and content
+  disappear, the player sidebar filter applies, and sheets they don't own go
+  read-only. A banner names who you're viewing as; click it or press Escape to
+  return. Preview state is per-client and in-memory, so a reload always returns
+  you to being the GM.
+
+  Internally this separates three things that were all previously
+  `game.user.isGM`: **authority** (write guards — unchanged, so the GM client
+  keeps servicing player socket requests while previewing), **presentation**
+  (`showsGmUi()`), and **ownership** (`viewerOwns()` / `effectiveUser()`).
+  See CLAUDE.md §15 and the two new §16 anti-patterns.
+
+### Fixed
+
+- Journal entries were unreadable with the Foundry chrome theme on. Foundry
+  paints the journal reading pane from `var(--background)`, which is near-black
+  on any client not using Foundry's light colour scheme, while the chrome theme
+  supplied dark-brown ink — dark on dark. The journal sheet is now painted in
+  house parchment explicitly, independent of the client's colour scheme.
+  Archived themed content (letters, monologues) keeps its own palette.
+- Icon-only buttons in framed windows rendered as empty boxes. The generic
+  chrome button rule overrode Font Awesome's font on buttons that carry the
+  icon class themselves (the journal sidebar's search / view / paging
+  controls). The glyph font is now restored from Font Awesome's own variables.
+- Active conditions could not be removed from a Major's dossier. The handler
+  existed but no button was ever wired to it; a GM-only × now appears on
+  condition chips, matching the reputation-tag gesture.
+- Impressions could not be removed from a Connection's dossier. Same cause —
+  the handler survived the dossier refactor but its control did not. A
+  `remove` action now sits beside `edit` on each impression card.
+
 ## [0.1.0] — 2026-05-08 — initial release
 
 First public release, covering Sessions B-0 through B-12. Foundry **v13**

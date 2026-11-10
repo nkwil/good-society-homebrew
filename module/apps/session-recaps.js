@@ -25,6 +25,7 @@ import {
   gatherAllDebriefs,
   currentSessionNumber,
 } from '../helpers/session-mechanism.js';
+import { showsGmUi } from '../helpers/player-preview.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const TEMPLATE = 'systems/good-society-homebrew/templates/apps/session-recaps.hbs';
@@ -70,7 +71,7 @@ export class SessionRecapsApp extends HandlebarsApplicationMixin(ApplicationV2) 
 
   async _prepareContext(options) {
     const ctx = await super._prepareContext(options);
-    const isGM = !!game.user?.isGM;
+    const isGM = showsGmUi();
     const current = currentSessionNumber();
     const recaps = getAllRecaps();
     const debriefs = gatherAllDebriefs();

@@ -11,11 +11,25 @@ import { pronounsFor } from '../helpers/pronouns.js';
 import { bindAutogrowTextareas } from '../helpers/textarea-autogrow.js';
 import { toggleCastInclusion, castPinContext } from '../apps/cast-of-characters.js';
 import { bindImageUploadOn, setActorPortrait } from '../helpers/upload-image.js';
+import { viewerOwns } from '../helpers/player-preview.js';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
 export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  /**
+   * Editability follows the VIEWER, not the logged-in user.
+   *
+   * While the GM previews as a player, a sheet the previewed player doesn't
+   * own becomes read-only — which is the whole point of the preview, since
+   * a GM otherwise owns every document. Outside preview `viewerOwns`
+   * resolves against `game.user`, so this is exactly Foundry's own
+   * behaviour and nothing changes.
+   */
+  get isEditable() {
+    return super.isEditable && viewerOwns(this.document);
+  }
+
   static DEFAULT_OPTIONS = {
     classes: ['good-society', 'sheet', 'actor', 'npc'],
     // Single-page dossier — same paper card + 220×220 cameo as Major and
@@ -70,7 +84,7 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       foundry.applications.ux?.TextEditor?.implementation
       ?? globalThis.TextEditor;
     const enrichedDescription = system.bio?.description
-      ? await TextEditor.enrichHTML(system.bio.description, { async: true, secrets: this.actor.isOwner })
+      ? await TextEditor.enrichHTML(system.bio.description, { async: true, secrets: viewerOwns(this.actor) })
       : '';
 
     return {

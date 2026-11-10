@@ -27,6 +27,7 @@ import {
   advanceTurnGM,
   finishPhase,
 } from '../helpers/rumours.js';
+import { showsGmUi, viewerOwns } from '../helpers/player-preview.js';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ApplicationV2 }              = foundry.applications.api;
@@ -86,7 +87,7 @@ export class RumourWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @override */
   async _prepareContext(options) {
     const ctx = await super._prepareContext(options);
-    const isGM = game.user?.isGM ?? false;
+    const isGM = showsGmUi();
     const ps = getPhaseState();
     const { active, archived } = groupRumours();
 
@@ -129,7 +130,7 @@ export class RumourWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     // wizard's "you're spreading as <name>" hint; the gate is removed.
     const myMajor = isGM
       ? null
-      : (game.actors?.find(a => a.type === 'major-character' && a.isOwner) ?? null);
+      : (game.actors?.find(a => a.type === 'major-character' && viewerOwns(a)) ?? null);
     const canSpend = true;
 
     return {
@@ -190,7 +191,7 @@ export class RumourWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       if (newPhase !== 'rumour-scandal') this.close();
     });
     const actorHook = Hooks.on('updateActor', (actor) => {
-      if (actor?.type === 'major-character' && actor.isOwner) this.render();
+      if (actor?.type === 'major-character' && viewerOwns(actor)) this.render();
     });
     this._watchers = [phaseHook, actorHook];
   }

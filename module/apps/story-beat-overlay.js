@@ -18,6 +18,7 @@
 import { findStoryBeat } from '../data/story-beats.js';
 import { SEAL_TYPES, STATIONERY_TYPES } from '../constants.js';
 import { minimizeOtherWindowsForFocus } from '../hooks/window-controls.js';
+import { showsGmUi } from '../helpers/player-preview.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -139,8 +140,8 @@ export class StoryBeatOverlayApp extends HandlebarsApplicationMixin(ApplicationV
     ctx.viewerRecipient = enriched.viewerRecipient;
 
     ctx.payload = enriched;
-    ctx.isGM     = !!game.user?.isGM;
-    ctx.canDismiss = !!game.user?.isGM
+    ctx.isGM     = showsGmUi();
+    ctx.canDismiss = showsGmUi()
       || (beat?.dismissibleByAll === true)
       || (state.byUserId === game.user?.id);
 

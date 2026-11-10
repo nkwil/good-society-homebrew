@@ -9,6 +9,7 @@
 
 import { profilePic } from './profile-pic.js';
 import { effectiveThemeOf } from './themed-wrap.js';
+import { showsGmUi } from './player-preview.js';
 
 const NS = 'good-society-homebrew';
 
@@ -322,6 +323,6 @@ export function buildDashboardContext() {
     cyclePhase,
     cycleNumber,
     cyclePhaseName,
-    isGM: game.user?.isGM ?? false,
+    isGM: showsGmUi(),
   };
 }

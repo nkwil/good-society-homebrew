@@ -29,6 +29,7 @@ import {
 import { advanceCyclePhase, markFinalCycle } from '../helpers/cycle-advance.js';
 import { reopenUpkeepFlow } from '../hooks/upkeep.js';
 import { reopenReputationPhaseFlow } from '../hooks/reputation-phase.js';
+import { showsGmUi } from '../helpers/player-preview.js';
 
 const NS = 'good-society-homebrew';
 const HUD_ID = 'gs-cycle-hud';
@@ -68,7 +69,9 @@ function _readSetting(key, fallback) {
 }
 
 function _isGM() {
-  return game.user?.isGM ?? false;
+  // Presentation-level: flips while the GM previews as a player, so the
+  // HUD shows the player's read-only view instead of the advance controls.
+  return showsGmUi();
 }
 
 function _fullPhaseName(phaseId, position) {

@@ -26,6 +26,7 @@
  */
 
 import { profilePic, profileName } from '../helpers/profile-pic.js';
+import { showsGmUi, viewerOwns } from '../helpers/player-preview.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -59,7 +60,7 @@ export async function toggleCastInclusion(actor) {
  *  nothing for players. */
 export function castPinContext(actor) {
   return {
-    show: !!game.user?.isGM && !!actor,
+    show: showsGmUi() && !!actor,
     on: isInCast(actor),
   };
 }
@@ -194,8 +195,8 @@ export class CastOfCharactersApp extends HandlebarsApplicationMixin(ApplicationV
     // LIMITED on the actor. Viewer cards without openability render as
     // static tiles (no hover affordance) so the player isn't invited to
     // click something that would error out.
-    const canOpen = !!game.user?.isGM
-      || !!actor.testUserPermission?.(game.user, 'LIMITED');
+    const canOpen = showsGmUi()
+      || viewerOwns(actor, 'LIMITED');
     return {
       id: actor.id,
       displayName,
@@ -221,7 +222,7 @@ export class CastOfCharactersApp extends HandlebarsApplicationMixin(ApplicationV
     const actor = game.actors?.get(id);
     // Honor Foundry permissions — the sheet rejects LIMITED-less users on
     // its own, but doing it here gives a visible failure note.
-    if (!actor?.testUserPermission(game.user, 'LIMITED')) {
+    if (!viewerOwns(actor, 'LIMITED')) {
       ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.castOfCharacters.cannotOpen'));
       return;
     }

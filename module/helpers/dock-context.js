@@ -9,6 +9,7 @@
 
 import { profilePic } from './profile-pic.js';
 import { effectiveThemeOf } from './themed-wrap.js';
+import { viewerOwns } from './player-preview.js';
 
 /**
  * Resolve an actor's EXPLICITLY-selected persona — null when the user has
@@ -121,7 +122,7 @@ function _connectionRow(actor) {
  */
 export function buildDockContext() {
   const ownedActors = game.actors?.filter((a) =>
-    a.testUserPermission(game.user, 'OWNER'),
+    viewerOwns(a),
   ) ?? [];
   const majors = [];
   const connections = [];
