@@ -56,12 +56,17 @@
                 data-action="toggleSurface"
                 data-surface-id="{{id}}"
                 data-tooltip="{{label}}"
-                aria-label="{{label}}"
-                {{#if iconAsset}}
-                  data-cabinet-icon
-                  style="--cabinet-icon: url('{{iconAsset}}');"
-                {{/if}}>
-          {{#unless iconAsset}}{{railGlyph}}{{/unless}}
+                aria-label="{{label}}">
+          {{!-- Icon and caption are separate elements because the icon is
+               drawn with mask-image: a mask on the button itself (the old
+               structure) would mask the caption away with it. --}}
+          {{#if iconAsset}}
+            <span class="gs-cabinet-rail-btn__icon" data-cabinet-icon
+                  style="--cabinet-icon: url('{{iconAsset}}');" aria-hidden="true"></span>
+          {{else}}
+            <span class="gs-cabinet-rail-btn__icon gs-cabinet-rail-btn__icon--glyph" aria-hidden="true">{{railGlyph}}</span>
+          {{/if}}
+          <span class="gs-cabinet-rail-btn__label" aria-hidden="true">{{railLabel}}</span>
         </button>
       {{/each}}
       {{#unless @last}}<span class="gs-cabinet-rail__divider" aria-hidden="true"></span>{{/unless}}
@@ -73,7 +78,8 @@
             data-tooltip="{{localize "GOODSOCIETY.cabinet.toggleHint"}}"
             aria-label="{{localize "GOODSOCIETY.cabinet.toggleHint"}}"
             aria-pressed="{{drawerOpen}}">
-      ≡
+      <span class="gs-cabinet-rail-toggle__icon" aria-hidden="true">≡</span>
+      <span class="gs-cabinet-rail-btn__label" aria-hidden="true">{{localize "GOODSOCIETY.cabinet.rail.more"}}</span>
     </button>
   </nav>
 </div>

@@ -1,0 +1,658 @@
+/* Character ID Card — the Major sheet's primary spread.
+ *
+ * Implements Natalie's Figma (GS-Items → "Character ID Card v2"). That file
+ * is built on the same design tokens this system already defines
+ * (gs/paper, gs/paper-warm, gs/ink, gs/brand, gs/headers, gs/hairlines,
+ * gs/metallic, gs/muted-accent, gs/accent-pink), so every colour below is
+ * `var(--gs-*)` — nothing is hardcoded and the card follows the palette if
+ * it moves again.
+ *
+ * The card is house-styled, not character-themed: it is an official
+ * register entry, the same stationery for everyone.
+ *
+ * Form inputs are styled to read as typeset text rather than form fields —
+ * the card should look like a card, with editing a quiet affordance that
+ * appears on hover/focus.
+ */
+
+/* The dossier shell lays spreads out as two side-by-side pages
+ * (`.dossier-spread { grid-template-columns: 1fr 1fr }`). The ID card and
+ * the mechanics page are each a SINGLE full-width card, so both override
+ * that to one column — without this they render at half width and the
+ * card's own two-column body collapses to its narrow breakpoint. */
+.dossier-spread[data-spread="character"],
+.dossier-spread[data-spread="mechanics"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gs-idcard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background:
+    radial-gradient(120% 90% at 18% 0%, var(--gs-paper-warm) 0%, var(--gs-paper) 62%);
+  border: 1px solid var(--gs-metallic);
+  border-radius: 10px;
+  overflow: hidden;
+  color: var(--gs-ink);
+}
+
+/* ── Body ──────────────────────────────────────────────────────────── */
+
+.gs-idcard__body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 36px;
+  padding: 26px 28px;
+}
+
+/* ── Left — full-body artwork ──────────────────────────────────────── */
+
+.gs-idcard__fullbody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--gs-metallic);
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 70% at 50% 100%, var(--gs-muted-accent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--gs-paper-warm) 0%, var(--gs-paper) 100%);
+  /* Was `18px 14px 56px` — the deep bottom pad reserved room for the
+   * nameplate chip that used to overlap the panel. The chip is gone, so
+   * the artwork gets the space back. */
+  padding: 14px;
+  overflow: hidden;
+}
+
+/* The frame is the click/drop target. `contain` so uploaded art is never
+ * cropped — the GM's work decides its own aspect ratio. */
+.gs-idcard__fullbody-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* `margin-top` was spacing the frame below the deleted caption. */
+.gs-idcard__fullbody-frame { margin-top: 0; }
+
+.gs-idcard__fullbody-img {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* The empty state is one quiet `+`, not a block of instructional copy.
+ * The affordance survives; the clutter does not. Deliberately low
+ * contrast — an empty panel should recede, not announce itself. */
+.gs-idcard__fullbody-empty {
+  font-family: var(--gs-ui);
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--gs-hairlines);
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--gs-hairlines);
+  border-radius: 50%;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.gs-idcard__fullbody-frame:hover .gs-idcard__fullbody-empty {
+  border-color: var(--gs-brand);
+  color: var(--gs-brand);
+}
+
+/* Drop-target highlight, toggled by bindImageUploadOn. */
+.gs-idcard__fullbody.is-drag-target {
+  border-color: var(--gs-accent-pink);
+}
+
+.gs-idcard__fullbody-clear {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  background: transparent;
+  border: 0;
+  color: var(--gs-text-muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+
+.gs-idcard__fullbody:hover .gs-idcard__fullbody-clear { opacity: 1; }
+.gs-idcard__fullbody-clear:hover { color: var(--gs-danger); }
+
+/* ── Right column ──────────────────────────────────────────────────── */
+
+.gs-idcard__right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.gs-idcard__identity {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: 26px;
+  align-items: start;
+}
+
+/* Portrait — circular, gilt ring, heart badge. Doubles as the token. */
+.gs-idcard__portrait {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 1px dashed var(--gs-metallic);
+  background: var(--gs-muted-accent);
+  padding: 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.gs-idcard__portrait-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.gs-idcard__portrait-initial {
+  font-family: var(--gs-display);
+  font-size: 52px;
+  color: var(--gs-text-muted);
+}
+
+.gs-idcard__portrait:hover { border-style: solid; }
+
+/* Name block */
+.gs-idcard__nameblock {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+/* Shared: inputs that must read as typeset text. */
+.gs-idcard__honorific,
+.gs-idcard__name,
+.gs-idcard__epithet,
+.gs-idcard__field-input,
+.gs-idcard__stat-value--input,
+.gs-idcard__stat-value--select {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  padding: 1px 2px;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.gs-idcard__honorific:hover,
+.gs-idcard__name:hover,
+.gs-idcard__epithet:hover,
+.gs-idcard__field-input:hover,
+.gs-idcard__stat-value--input:hover,
+.gs-idcard__stat-value--select:hover {
+  border-bottom-color: var(--gs-hairlines);
+}
+
+.gs-idcard__honorific:focus,
+.gs-idcard__name:focus,
+.gs-idcard__epithet:focus,
+.gs-idcard__field-input:focus,
+.gs-idcard__stat-value--input:focus,
+.gs-idcard__stat-value--select:focus {
+  outline: none;
+  border-bottom-color: var(--gs-brand);
+}
+
+/* ── Name block type ──────────────────────────────────────────────────
+ *
+ * Descender clipping: these are `<input>` elements, so the glyphs are
+ * painted inside a content box whose height is set by `line-height`.
+ * At 1.1 that box is shorter than the face's full ascender-to-descender
+ * span, and the browser clips rather than overflowing — the tails of
+ * g/j/p/q/y were being cut off along the bottom edge (worst on the
+ * honorific, where the old script face had exaggerated descenders).
+ *
+ * Fix is two-part and both halves are needed: `line-height: 1.3` gives
+ * the content box enough height for the descender, and `height: auto`
+ * stops Foundry's global input sizing from capping it back down again.
+ */
+.gs-idcard__honorific,
+.gs-idcard__name,
+.gs-idcard__epithet {
+  line-height: 1.3;
+  height: auto;
+}
+
+/* `--gs-fit-scale` is set per input by `fitIdCardNames`
+ * (module/helpers/responsive-name.js) when the value is too wide for its
+ * box — a long name shrinks to fit instead of being cut off at the right
+ * edge. Defaults to 1 when the JS hasn't run. */
+.gs-idcard__honorific {
+  /* Was `var(--gs-ornament)` — the script face was illegible at this
+   * size. Titles are text, not ornament. */
+  font-family: var(--gs-display);
+  font-style: italic;
+  font-size: calc(26px * var(--gs-fit-scale, 1));
+  color: var(--gs-accent-pink);
+}
+
+.gs-idcard__name {
+  font-family: var(--gs-display);
+  font-weight: 700;
+  font-size: calc(42px * var(--gs-fit-scale, 1));
+  color: var(--gs-ink);
+}
+
+.gs-idcard__name[readonly] { cursor: default; }
+
+.gs-idcard__epithet {
+  font-family: var(--gs-body);
+  font-style: italic;
+  font-size: calc(15px * var(--gs-fit-scale, 1));
+  color: var(--gs-text-muted);
+}
+
+.gs-idcard__persona {
+  align-self: flex-start;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 15px;
+  background: transparent;
+  border: 1px solid var(--gs-metallic);
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.gs-idcard__persona:hover {
+  background: color-mix(in srgb, var(--gs-metallic) 14%, transparent);
+}
+
+.gs-idcard__persona-label {
+  font-family: var(--gs-ui);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gs-metallic);
+}
+
+.gs-idcard__persona-name {
+  font-family: var(--gs-display);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--gs-ink);
+}
+
+/* ── Hairline ornament ─────────────────────────────────────────────── */
+
+.gs-idcard__rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gs-idcard__rule-line {
+  flex: 1;
+  height: 1px;
+  background: var(--gs-hairlines);
+}
+
+.gs-idcard__rule-mark  { color: var(--gs-metallic); font-size: 11px; }
+.gs-idcard__rule-heart { color: var(--gs-accent-pink); font-size: 13px; }
+
+/* ── Stats ─────────────────────────────────────────────────────────── */
+
+.gs-idcard__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 40px;
+}
+
+.gs-idcard__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gs-idcard__stat-label,
+.gs-idcard__field-label {
+  font-family: var(--gs-ui);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gs-metallic);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.gs-idcard__stat-value {
+  font-family: var(--gs-display);
+  font-size: 19px;
+  color: var(--gs-ink);
+  width: auto;
+}
+
+.gs-idcard__stat-value--input { max-width: 70px; }
+.gs-idcard__stat-value--select { min-width: 130px; }
+
+/* ── Simple labelled fields ────────────────────────────────────────── */
+
+.gs-idcard__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.gs-idcard__field-input {
+  font-family: var(--gs-display);
+  font-size: calc(19px * var(--gs-fit-scale, 1));
+  color: var(--gs-ink);
+}
+
+.gs-idcard__field--prose { flex: 1; min-height: 0; }
+
+.gs-idcard__prose,
+.gs-idcard__dialogue-body {
+  font-family: var(--gs-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--gs-ink);
+}
+
+.gs-idcard__prose p,
+.gs-idcard__dialogue-body p { margin: 0 0 6px; }
+
+.gs-idcard__more {
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  font-family: var(--gs-ui);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--gs-brand);
+  cursor: pointer;
+}
+
+.gs-idcard__more:hover { color: var(--gs-accent-pink); }
+
+/* ── Heart's Desire dialogue box ───────────────────────────────────── */
+
+.gs-idcard__dialogue {
+  position: relative;
+  margin-top: 8px;
+  /* Top pad was 20px to clear the speaker-name tab that used to straddle
+   * this border. No tab, no clearance needed. */
+  padding: 16px 22px;
+  border: 1px solid var(--gs-accent-pink);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gs-accent-pink) 7%, transparent);
+}
+
+.gs-idcard__dialogue-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.gs-idcard__dialogue-body {
+  font-style: italic;
+  font-size: 17px;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────── */
+
+/* Only the mechanics link lives here now, so it sits to the right on its
+ * own rather than balancing a signature on the left. */
+.gs-idcard__foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 14px 26px 18px;
+  border-top: 0.5px solid var(--gs-hairlines);
+  background: color-mix(in srgb, var(--gs-muted-accent) 55%, transparent);
+}
+
+.gs-idcard__to-mechanics {
+  background: transparent;
+  border: 1px solid var(--gs-hairlines);
+  border-radius: 100px;
+  padding: 7px 18px;
+  font-family: var(--gs-ui);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gs-brand);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.gs-idcard__to-mechanics:hover {
+  border-color: var(--gs-brand);
+  color: var(--gs-accent-pink);
+}
+
+/* ── Mechanics spread header ───────────────────────────────────────── */
+
+.gs-idcard__mech-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--gs-hairlines);
+}
+
+.gs-idcard__back {
+  background: transparent;
+  border: 1px solid var(--gs-hairlines);
+  border-radius: 100px;
+  padding: 5px 15px;
+  font-family: var(--gs-ui);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--gs-brand);
+  cursor: pointer;
+}
+
+.gs-idcard__back:hover { border-color: var(--gs-brand); }
+
+/* ── Narrow windows ────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .gs-idcard__body { grid-template-columns: 1fr; }
+  .gs-idcard__identity { grid-template-columns: 120px 1fr; gap: 18px; }
+  .gs-idcard__portrait { width: 120px; height: 120px; }
+  .gs-idcard__name { font-size: calc(32px * var(--gs-fit-scale, 1)); }
+}
+
+/* ── Card ⇄ mechanics face ─────────────────────────────────────────────
+ *
+ * Deliberately NOT the alt-spread system: that hides the whole `book`
+ * PART and renders spreads out of `dossierExtras`, so a mechanics spread
+ * living in `book` would disappear the moment it was selected. This is a
+ * plain class toggle on the stage, driven by #toggleMechanics.
+ *
+ * Specificity: `.dossier-stage` + attribute selector = (0,2,0), enough to
+ * beat the bare `.dossier-spread` display rules without !important.
+ */
+.dossier-stage:not(.is-showing-mechanics) .dossier-spread[data-spread="mechanics"] {
+  display: none;
+}
+
+.dossier-stage.is-showing-mechanics .dossier-spread[data-spread="character"] {
+  display: none;
+}
+
+.dossier-stage.is-showing-mechanics .dossier-spread[data-spread="mechanics"] {
+  display: grid;
+}
+
+/* ── Secondary (Connection) card ───────────────────────────────────────
+ *
+ * Per the Figma's Romanceable Characters cards: two pieces of artwork and
+ * a nameplate. Reuses the ID card's shell, panel and input styling —
+ * `.gs-conncard` only changes the layout, so the two sheets stay visibly
+ * part of one set.
+ */
+
+.gs-conncard__body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* minmax(0, …): a bare `fr` track's floor is its content's min-width,
+   * so a long sized-to-fit title would widen the column instead of being
+   * asked to shrink. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 18px;
+  padding: 20px;
+}
+
+.gs-conncard__right {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 18px;
+  min-height: 0;
+}
+
+/* Panels share the full-body frame styling but drop its bottom padding —
+ * there is no nameplate overlapping these. */
+.gs-conncard__panel {
+  padding: 14px;
+  /* Must be able to shrink inside the grid, or the artwork's natural
+   * height drives the whole card taller than the window. */
+  min-height: 0;
+  overflow: hidden;
+}
+
+.gs-conncard__plate {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 20px 18px;
+  border: 1px solid var(--gs-metallic);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--gs-paper-warm) 0%, var(--gs-paper) 100%);
+  text-align: center;
+}
+
+.gs-conncard__plate-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;               /* never wider than the nameplate */
+  color: var(--gs-metallic);
+  font-size: 11px;
+}
+
+.gs-conncard__plate-eyebrow > span { flex: none; }
+
+/* Was `width: auto; max-width: 180px`. An <input> doesn't size to its
+ * value, so "auto" meant the browser's ~20-character default and the cap
+ * cut it shorter still — "Dowager Duchess" in spaced capitals lost its
+ * last two letters. Width is now set to the value by `fitIdCardNames`
+ * (module/helpers/responsive-name.js) so the ✦ marks hug the title; the
+ * eyebrow's max-width stops it outgrowing the plate, and past that the
+ * type shrinks via --gs-fit-scale rather than clipping. The 14ch default
+ * is only what shows before that JS runs. */
+.gs-conncard__honorific {
+  flex: 0 1 auto;
+  width: 14ch;
+  min-width: 2ch;
+  text-align: center;
+  font-family: var(--gs-ui);
+  font-size: calc(11px * var(--gs-fit-scale, 1));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gs-metallic);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  padding: 1px 2px;
+}
+
+.gs-conncard__honorific:hover { border-bottom-color: var(--gs-hairlines); }
+.gs-conncard__honorific:focus { outline: none; border-bottom-color: var(--gs-brand); }
+
+.gs-conncard__name {
+  font-size: calc(32px * var(--gs-fit-scale, 1));
+  text-align: center;
+}
+
+.gs-conncard__epithet {
+  text-align: center;
+  font-size: calc(14px * var(--gs-fit-scale, 1));
+}
+
+.gs-conncard__persona { align-self: center; margin-top: 8px; }
+
+@media (max-width: 760px) {
+  .gs-conncard__body { grid-template-columns: 1fr; }
+}
+
+/* ── Keeping tall artwork from stretching the card ─────────────────────
+ *
+ * The artwork panels sit in grid rows that no ancestor height-constrains
+ * (the sheet root is auto-height, so `min-height: 100%` on the card
+ * resolves against nothing). Without a bound, a 1000×1400 upload makes
+ * the panel 1400px tall and the whole card overflows its window.
+ *
+ * Both faces therefore get an explicit bound rather than relying on the
+ * flex/grid chain: the Figma's panels are fixed-size too.
+ */
+.gs-idcard__fullbody-img {
+  max-height: 560px;
+}
+
+.gs-conncard__body {
+  /* `flex: none` matters: the base rule sets `flex: 1 1 0%`, and a
+   * flex-grow of 1 inside the card's auto-height column makes the item
+   * grow to its content regardless of this height. */
+  flex: none;
+  height: 540px;
+}
+
+.gs-conncard__body .gs-idcard__fullbody-img {
+  max-height: 100%;
+}

@@ -13,11 +13,10 @@
 import { COWORK_SURFACES, CHROME_ICONS } from '../constants.js';
 import { toggleOrganizer } from './npc-organizer.js';
 import { openBulkPermissionsPanel } from './bulk-permissions-panel.js';
-import { openSessionLogPreview } from './session-log-preview.js';
 import { openEventTimeline } from './event-timeline.js';
 import { openRumourBoard } from './rumour-board.js';
 import { openDashboard } from './public-info-dashboard.js';
-import { openNovelReader } from './novel-reader.js';
+import { openChapterBook } from './chapter-book.js';
 import { openEventCommandCenter } from './event-command-center.js';
 import { openEpistolaryInbox } from './epistolary-wizard.js';
 import { openPregameChecklist } from './pregame-checklist.js';
@@ -26,10 +25,8 @@ import { openConditionsCompendium, findConditionsCompendiumPack } from '../helpe
 import { openMonologueFromCabinet, monologueFlowApp } from './monologue-overlay.js';
 import { openResetCampaign } from '../helpers/reset-campaign.js';
 import { openStoryBeatsCommandCenter } from './story-beats-command-center.js';
-import { openSessionNotes } from './session-notes.js';
-import { openCastOfCharacters, openCastManager } from './cast-of-characters.js';
+import { openCastOfCharacters } from './cast-of-characters.js';
 import { openGmToolsPopover } from './gm-tools-popover.js';
-import { openSessionRecaps } from './session-recaps.js';
 import { openSessionGreetingComposer } from './session-greeting-composer.js';
 import { openSessionGreeting } from './session-greeting.js';
 import { showsGmUi } from '../helpers/player-preview.js';
@@ -60,11 +57,10 @@ const GROUP_LABELS = {
 const LAUNCHERS = {
   organizer:   () => toggleOrganizer(),
   permissions: () => openBulkPermissionsPanel(),
-  sessionLog:  () => openSessionLogPreview(),
   calendar:    () => openEventTimeline(),
   rumours:     () => openRumourBoard(),
   dashboard:   () => openDashboard(),
-  novelReader: () => openNovelReader(),
+  chapterBook: () => openChapterBook(),
   events:      () => openEventCommandCenter(),
   inbox:       () => openEpistolaryInbox(),
   pregame:     () => openPregameChecklist(),
@@ -74,10 +70,8 @@ const LAUNCHERS = {
   resetCampaign: () => openResetCampaign(),
   storyBeats:    () => openStoryBeatsCommandCenter(),
   // Session Notes hub (GM): cycle-grouped public JournalEntries.
-  sessionNotes:    () => openSessionNotes(),
-  // Cast of Characters — viewer (all users) + manager (GM only).
+  // Cast of Characters — one book for everyone; GM controls render inside it.
   cast:            () => openCastOfCharacters(),
-  castManage:      () => openCastManager(),
   // GM Tools — opens the same popover as the scene-control gears button.
   // Anchor on the Cabinet row the user just clicked so the popover
   // floats to its left (the Cabinet lives on the right edge of the
@@ -93,7 +87,6 @@ const LAUNCHERS = {
   // Player reopen of the auto-pop greeting — bypasses the dismiss check.
   greetingReopen:  () => openSessionGreeting({ force: true }),
   // Session Recaps — unified viewer (all users).
-  sessionRecaps:   () => openSessionRecaps(),
 };
 
 /**
@@ -108,11 +101,10 @@ const LAUNCHERS = {
 const LAUNCHER_APP_IDS = {
   organizer:   'gs-npc-organizer',
   permissions: 'gs-bulk-permissions-panel',
-  sessionLog:  'gs-session-log-preview',
   calendar:    'gs-event-timeline',
   rumours:     'gs-rumour-board',
   dashboard:   'gs-public-info-dashboard',
-  novelReader: 'gs-novel-reader',
+  chapterBook: 'gs-chapter-book',
   events:      'gs-event-command-center',
   inbox:       'gs-epistolary-wizard',
   pregame:       'gs-pregame-checklist',
@@ -122,12 +114,9 @@ const LAUNCHER_APP_IDS = {
   // and abort the reset.
   resetCampaign: 'gs-reset-campaign-confirm',
   storyBeats:    'gs-story-beats-command-center',
-  sessionNotes:    'gs-session-notes',
   sessionGreeting: 'gs-session-greeting-composer',
   greetingReopen:  'gs-session-greeting',
-  sessionRecaps:   'gs-session-recaps',
-  cast:            'gs-cast-viewer',
-  castManage:      'gs-cast-manager',
+  cast:            'gs-cast-book',
   // GM Tools has no ApplicationV2 window — it's a vanilla DOM popover.
   // Leave it out of this map; the drawer row renders without live
   // open/closed tracking, which is fine for a transient menu.
@@ -270,6 +259,9 @@ export class CabinetApp extends HandlebarsApplicationMixin(ApplicationV2) {
         visible: isLauncher ? this._isLauncherOpen(s) : this.isVisible(s.id),
         isLauncher,
         label: game.i18n.localize(s.label),
+        // Short caption printed under the rail icon. The full `label` stays
+        // as the hover tooltip and the drawer row text.
+        railLabel: game.i18n.localize(s.railLabel ?? s.label),
         iconAsset: iconEntry?.asset ?? null,
       });
     }

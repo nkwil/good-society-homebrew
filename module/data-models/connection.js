@@ -43,6 +43,12 @@ export class ConnectionDataModel extends foundry.abstract.TypeDataModel {
         title: new StringField({ initial: '' }),
         description: new StringField({ initial: '' }),
         portraitUrl: new StringField({ initial: '' }),
+        // Epithet — the italic line under the name on the card
+        // ("Cousin to the Viscount of Shockinawe").
+        epithet: new StringField({ initial: '' }),
+        // Full-body artwork for the card's left panel; the portrait is the
+        // close crop that also becomes the token.
+        fullBodyUrl: new StringField({ initial: '' }),
       }),
       linkedMajorId: new StringField({ initial: '' }),
       impressions: new ArrayField(

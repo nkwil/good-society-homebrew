@@ -80,8 +80,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 11px;
-  padding: 11px 22px;
+  gap: 8px;
+  padding: 9px 18px 8px;
   background: var(--gs-paper);
   border: 0.5px solid var(--gs-accent-2);
   /* Rounded rectangle to match the macro hotbar — was a 100px stadium pill;
@@ -99,10 +99,78 @@
   margin: 0 4px;
 }
 
-.gs-cabinet-rail-btn {
+/* ── Rail buttons: icon + caption ───────────────────────────────────────
+ *
+ * Restructured 2026-11-16 for captions. Each button is now a transparent
+ * column holding two children:
+ *
+ *   .gs-cabinet-rail-btn__icon   the icon. Drawn via mask-image when the
+ *                                surface has an SVG (tinted terracotta, so
+ *                                the asset's baked-in black is irrelevant);
+ *                                a gradient disc with letters otherwise.
+ *   .gs-cabinet-rail-btn__label  the short caption.
+ *
+ * The mask used to sit on the BUTTON itself. That can't host a caption —
+ * a mask clips every descendant to the icon's shape — hence the split.
+ */
+.gs-cabinet-rail-btn,
+.gs-cabinet-rail-toggle {
   position: relative;
-  width: 50px;
-  height: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 46px;
+  /* Foundry styles every <button> with `height: var(--button-size)` and a
+   * matching min-height (~32px). The old round buttons set an explicit
+   * 50px, which beat it; these are auto-height columns, so they must undo
+   * it outright or the 44px icon + caption get crushed into 32px — icons
+   * spill over the top of the bar and captions hang off the bottom. */
+  height: auto;
+  min-height: 0;
+  line-height: normal;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+/* …and Foundry's hover background + focus glow, which would draw a grey
+ * box behind each icon. */
+.gs-cabinet-rail-btn:hover,
+.gs-cabinet-rail-btn:focus,
+.gs-cabinet-rail-toggle:hover,
+.gs-cabinet-rail-toggle:focus {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.gs-cabinet-rail-btn__icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 150ms ease,
+    filter 150ms ease;
+  will-change: transform;
+}
+
+/* SVG icon: the span is the icon. */
+.gs-cabinet-rail-btn__icon[data-cabinet-icon] {
+  background-color: var(--gs-accent-1);
+  -webkit-mask: var(--cabinet-icon) center / 76% 76% no-repeat;
+          mask: var(--cabinet-icon) center / 76% 76% no-repeat;
+}
+
+/* Letter fallback for any surface without an SVG yet. */
+.gs-cabinet-rail-btn__icon--glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   background:
     radial-gradient(circle at 35% 25%,
@@ -111,108 +179,85 @@
       var(--gs-paper-warm) 100%);
   border: 1px solid color-mix(in srgb, var(--gs-accent-pink, #e8a4b8) 40%, var(--gs-accent-2));
   font-family: var(--gs-display);
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 600;
-  letter-spacing: 0;
   color: var(--gs-brand);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 180ms ease,
-    background 180ms ease,
-    border-color 180ms ease;
-  padding: 0;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 10%, transparent),
-    0 2px 6px color-mix(in srgb, var(--gs-brand) 20%, transparent);
-  will-change: transform;
 }
 
-.gs-cabinet-rail-btn:hover {
-  background:
-    radial-gradient(circle at 35% 25%,
-      var(--gs-accent-pink, #e8a4b8) 0%,
-      color-mix(in srgb, var(--gs-brand) 50%, var(--gs-accent-pink, #e8a4b8)) 50%,
-      var(--gs-brand) 100%);
-  border-color: var(--gs-accent-pink, #e8a4b8);
-  color: var(--gs-paper);
+/* Caption. Sentence case at 11px rather than spaced capitals: spaced caps
+ * at this size cost ~40% more width, and nine of them would stretch the
+ * rail well past the hotbar. */
+.gs-cabinet-rail-btn__label {
+  font-family: var(--gs-ui);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--gs-text-muted);
+  transition: color 150ms ease;
+}
+
+/* Hover — the icon lifts and darkens, the caption picks up the brand. */
+.gs-cabinet-rail-btn:hover .gs-cabinet-rail-btn__icon,
+.gs-cabinet-rail-btn:focus-visible .gs-cabinet-rail-btn__icon {
   transform: translateY(-2px) scale(1.08);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 30%, transparent),
-    0 10px 24px color-mix(in srgb, var(--gs-accent-pink, #e8a4b8) 55%, transparent),
-    0 3px 8px color-mix(in srgb, var(--gs-brand) 30%, transparent);
 }
 
-.gs-cabinet-rail-btn:active {
+.gs-cabinet-rail-btn:hover .gs-cabinet-rail-btn__icon[data-cabinet-icon],
+.gs-cabinet-rail-btn:focus-visible .gs-cabinet-rail-btn__icon[data-cabinet-icon] {
+  background-color: var(--gs-brand);
+}
+
+.gs-cabinet-rail-btn:hover .gs-cabinet-rail-btn__label,
+.gs-cabinet-rail-btn:focus-visible .gs-cabinet-rail-btn__label,
+.gs-cabinet-rail-toggle:hover .gs-cabinet-rail-btn__label,
+.gs-cabinet-rail-toggle:focus-visible .gs-cabinet-rail-btn__label {
+  color: var(--gs-brand);
+}
+
+.gs-cabinet-rail-btn:focus-visible,
+.gs-cabinet-rail-toggle:focus-visible { outline: none; }
+
+.gs-cabinet-rail-btn:active .gs-cabinet-rail-btn__icon {
   transform: translateY(0) scale(1.02);
 }
 
-/* Active dot — small filled disc at top-right of each rail button. */
+/* Active dot — persistent surfaces only (launchers can't report live open
+ * state on the rail). Sits on the BUTTON, not the icon: a dot on a masked
+ * icon would be masked away. */
 .gs-cabinet-rail-btn.is-active::after {
   content: '';
   position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 10px;
-  height: 10px;
+  top: 0;
+  right: 2px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--gs-brand);
-  box-shadow: 0 0 0 1px var(--gs-paper);
+  box-shadow: 0 0 0 1.5px var(--gs-paper);
 }
 
-/* Cabinet rail SVG icons — terracotta (--gs-accent-1) via mask-image so the
- * SVG asset's baked-in black fill is irrelevant. We mask the BUTTON itself
- * (rather than a ::before pseudo) so layout is dead simple — the button is
- * the icon. The asset URL is carried inline via the `--cabinet-icon` CSS
- * variable on the button. */
-.gs-cabinet-rail-btn[data-cabinet-icon] {
-  font-size: 0 !important;     /* hide the railGlyph fallback letters */
-  color: transparent;
-  background-color: var(--gs-accent-1) !important;
-  border: none !important;
-  border-radius: 0 !important;
-  -webkit-mask-image: var(--cabinet-icon);
-          mask-image: var(--cabinet-icon);
-  -webkit-mask-position: center;
-          mask-position: center;
-  -webkit-mask-size: 70% 70%;
-          mask-size: 70% 70%;
-  -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.gs-cabinet-rail-btn[data-cabinet-icon]:hover {
-  background-color: var(--gs-brand) !important;
-  transform: translateY(-2px) scale(1.1);
-  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--gs-brand) 45%, transparent));
-}
-
-.gs-cabinet-rail-btn[data-cabinet-icon]:active {
-  transform: translateY(0) scale(1.04);
-}
-
-.gs-cabinet-rail-toggle {
-  width: 50px;
-  height: 50px;
+/* Drawer toggle — keeps its filled disc, now with a caption beneath. */
+.gs-cabinet-rail-toggle__icon {
+  /* flex: none — without it the disc is the flex item that gives way when
+   * the column is short, and squashes into an ellipse. */
+  flex: none;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--gs-brand);
   color: var(--gs-paper);
-  border: 1px solid var(--gs-brand);
   font-family: var(--gs-display);
-  font-size: 27px;
+  font-size: 25px;
   line-height: 1;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  transition: background 150ms ease;
 }
 
-.gs-cabinet-rail-toggle:hover {
+.gs-cabinet-rail-toggle:hover .gs-cabinet-rail-toggle__icon {
   background: color-mix(in srgb, var(--gs-brand) 88%, var(--gs-paper));
 }
 

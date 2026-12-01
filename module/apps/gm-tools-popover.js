@@ -15,12 +15,9 @@
 
 import { toggleOrganizer } from './npc-organizer.js';
 import { openBulkPermissionsPanel } from './bulk-permissions-panel.js';
-import { openSessionLogPreview } from './session-log-preview.js';
 import { openEventCommandCenter } from './event-command-center.js';
-import { openCastManager } from './cast-of-characters.js';
 import { returnToSplash } from '../hooks/scene-controls.js';
 import { startSession, endSession, isSessionActive, currentSessionNumber } from '../helpers/session-mechanism.js';
-import { openSessionRecaps } from './session-recaps.js';
 import { promptPlayerPreview } from '../helpers/player-preview.js';
 
 const NS = 'good-society-homebrew';
@@ -47,22 +44,10 @@ function _tools() {
       action: () => sessionActive ? endSession() : startSession(),
     },
     {
-      key: 'session-recaps',
-      label: game.i18n.localize('GOODSOCIETY.gmToolsPopover.sessionRecaps'),
-      icon: 'fa-solid fa-book-bookmark',
-      action: () => openSessionRecaps(),
-    },
-    {
       key: 'events',
       label: game.i18n.localize('GOODSOCIETY.gmToolsPopover.events'),
       icon: 'fa-solid fa-bolt',
       action: () => openEventCommandCenter(),
-    },
-    {
-      key: 'cast-manage',
-      label: game.i18n.localize('GOODSOCIETY.gmToolsPopover.castManage'),
-      icon: 'fa-solid fa-masks-theater',
-      action: () => openCastManager(),
     },
     {
       key: 'organizer',
@@ -75,12 +60,6 @@ function _tools() {
       label: game.i18n.localize('GOODSOCIETY.gmToolsPopover.permissions'),
       icon: 'fa-solid fa-key',
       action: () => openBulkPermissionsPanel(),
-    },
-    {
-      key: 'session-log',
-      label: game.i18n.localize('GOODSOCIETY.gmToolsPopover.sessionLog'),
-      icon: 'fa-solid fa-book-bookmark',
-      action: () => openSessionLogPreview(),
     },
     {
       // Sits just above "return to splash" — both are "change what I'm

@@ -1,0 +1,108 @@
+{{!-- The Chapter Book — one pasted recap per page.
+
+     Same shape as the Cast of Characters book so the two read as one
+     pattern. Single root element per the §16 PART rule; `tabindex="-1"`
+     lets the root take focus for the arrow-key paging bound in
+     _onRender. --}}
+<section class="gs-chapter-book__wrap" tabindex="-1">
+
+  {{#if hasChapters}}
+
+    <div class="gs-chapter-book__stage">
+      <button type="button"
+              class="gs-chapter-book__turn"
+              data-action="prevChapter"
+              {{#unless canPrev}}disabled{{/unless}}
+              aria-label="{{localize 'GOODSOCIETY.chapters.prev'}}">‹</button>
+
+      <article class="gs-chapter-book__page">
+        <header class="gs-chapter-book__page-head">
+          <span class="gs-chapter-book__number">
+            {{localize "GOODSOCIETY.chapters.chapterWord"}} {{chapterNumber}}
+          </span>
+          <h2 class="gs-chapter-book__title">{{currentTitle}}</h2>
+          <span class="gs-chapter-book__rule" aria-hidden="true"></span>
+        </header>
+
+        {{!-- Body is escaped and paragraph-wrapped in _renderBody, so the
+             triple-stash here is emitting markup we built, never raw
+             user input. --}}
+        <div class="gs-chapter-book__body">
+          {{#if currentBody}}
+            {{{currentBody}}}
+          {{else}}
+            <p class="gs-chapter-book__placeholder">
+              <em>{{localize "GOODSOCIETY.chapters.emptyBody"}}</em>
+            </p>
+          {{/if}}
+        </div>
+      </article>
+
+      <button type="button"
+              class="gs-chapter-book__turn"
+              data-action="nextChapter"
+              {{#unless canNext}}disabled{{/unless}}
+              aria-label="{{localize 'GOODSOCIETY.chapters.next'}}">›</button>
+    </div>
+
+    <footer class="gs-chapter-book__footer">
+      <div class="gs-chapter-book__counter">
+        {{localize "GOODSOCIETY.chapters.chapterWord"}}
+        <strong>{{chapterNumber}}</strong> / {{chapterCount}}
+      </div>
+
+      {{#if isGM}}
+        <div class="gs-chapter-book__gm">
+          <button type="button" class="gs-btn gs-btn--outline gs-btn--sm" data-action="addChapter">
+            + {{localize "GOODSOCIETY.chapters.add"}}
+          </button>
+          <button type="button" class="gs-btn gs-btn--ghost gs-btn--sm" data-action="editChapter">
+            {{localize "GOODSOCIETY.chapters.edit"}}
+          </button>
+          <button type="button" class="gs-btn gs-btn--ghost gs-btn--sm" data-action="movePrev"
+                  {{#unless canPrev}}disabled{{/unless}}
+                  title="{{localize 'GOODSOCIETY.chapters.moveEarlier'}}">←</button>
+          <button type="button" class="gs-btn gs-btn--ghost gs-btn--sm" data-action="moveNext"
+                  {{#unless canNext}}disabled{{/unless}}
+                  title="{{localize 'GOODSOCIETY.chapters.moveLater'}}">→</button>
+          <button type="button" class="gs-btn gs-btn--danger-outline gs-btn--sm" data-action="removeChapter">
+            {{localize "GOODSOCIETY.chapters.remove"}}
+          </button>
+        </div>
+      {{/if}}
+
+      {{!-- Contents rail — jump to any chapter. --}}
+      <nav class="gs-chapter-book__rail" aria-label="{{localize 'GOODSOCIETY.chapters.railLabel'}}">
+        {{#each chapters}}
+          <button type="button"
+                  class="gs-chapter-book__tab {{#if this.isCurrent}}is-current{{/if}}"
+                  data-action="gotoChapter"
+                  data-index="{{this.index}}"
+                  title="{{this.displayTitle}}">
+            <span class="gs-chapter-book__tab-n">{{this.number}}</span>
+            <span class="gs-chapter-book__tab-title">{{this.displayTitle}}</span>
+          </button>
+        {{/each}}
+      </nav>
+    </footer>
+
+  {{else}}
+
+    <div class="gs-empty-state gs-chapter-book__empty">
+      <p class="gs-empty-state__body">
+        {{#if isGM}}
+          {{localize "GOODSOCIETY.chapters.emptyGM"}}
+        {{else}}
+          {{localize "GOODSOCIETY.chapters.emptyPlayer"}}
+        {{/if}}
+      </p>
+      {{#if isGM}}
+        <button type="button" class="gs-btn gs-btn--outline" data-action="addChapter">
+          + {{localize "GOODSOCIETY.chapters.addFirst"}}
+        </button>
+      {{/if}}
+    </div>
+
+  {{/if}}
+
+</section>

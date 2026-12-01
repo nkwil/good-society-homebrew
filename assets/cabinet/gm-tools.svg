@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="112" height="112">
+  <!-- GM Tools — a skeleton key. The GM keeps the keys to the house: the
+       tools behind this button are the ones that unlock and rearrange the
+       game. Black-fill silhouette, tinted by the rail's mask-image. Drawn
+       horizontally then turned to a diagonal, which reads as a key at
+       small sizes far better than a level one does. -->
+  <g transform="rotate(-42 56 56)">
+    <!-- Bow: a ring with a quatrefoil-ish piercing -->
+    <path fill="#000000" fill-rule="evenodd" d="
+      M 26 56 m -21 0 a 21 21 0 1 0 42 0 a 21 21 0 1 0 -42 0 Z
+      M 26 56 m -8 0 a 8 8 0 1 0 16 0 a 8 8 0 1 0 -16 0 Z"/>
+    <!-- Collar where the bow meets the shaft -->
+    <rect x="45" y="47.5" width="8" height="17" rx="2" fill="#000000"/>
+    <!-- Shaft -->
+    <rect x="50" y="50.5" width="56" height="11" rx="2" fill="#000000"/>
+    <!-- Bit, with two wards cut between the teeth -->
+    <path fill="#000000" d="M 81 58 L 106 58 L 106 82 L 99 82 L 99 71 L 95 71 L 95 84 L 88 84 L 88 73 L 81 73 Z"/>
+  </g>
+</svg>

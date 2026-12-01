@@ -109,11 +109,19 @@
   --gs-body:           'Nunito', 'Crimson Text', 'Helvetica Neue', system-ui, sans-serif;
   --gs-italic:         'Fraunces', 'Crimson Text Italic', 'Palatino Italic', Georgia, serif;
   --gs-ui:             'Nunito', system-ui, 'Helvetica Neue', sans-serif;
-  /* Post-MVP §7.1 ornament face — used in exactly one place: the dossier
-   * cameo's name initial (§4.2). Lavishly Yours is the patch's chosen face;
-   * the fallback chain degrades to script-style fonts and finally to italic
-   * display if no script face is available. */
-  --gs-ornament:       'Lavishly Yours', 'Tangerine', 'Pinyon Script', 'Snell Roundhand', cursive, var(--gs-display);
+  /* Ornament face. Post-MVP §7.1 specified Lavishly Yours here, but the
+   * script face was illegible at every size it was used — character
+   * titles and drop-cap initials both read as decoration rather than
+   * text. Retired 2026-11-16 at Natalie's direction: the slot now
+   * resolves to the display face so the surfaces that reference it keep
+   * working and simply render legibly.
+   *
+   * This is deliberately NOT a deletion — `--gs-ornament` still marks
+   * "this text is decorative", so a future legible display face can be
+   * swapped in here in one line. Letters are unaffected: the letter
+   * composer carries its own opt-in script-font registry, which is the
+   * one place a calligraphy face genuinely belongs. */
+  --gs-ornament:       var(--gs-display);
 
   /* ── Type scale — bumped for arm's-length legibility ──────────────── */
   /* Visual-novel register: body reads from a reclining distance, not

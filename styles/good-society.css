@@ -74,6 +74,10 @@
 
 /* Actor sheets */
 @import './sheets/_major-character.css';
+
+/* Character ID Card — the Major sheet's primary spread (Figma: GS-Items).
+ * After _major-character.css so it can lean on the dossier shell. */
+@import './sheets/_id-card.css';
 @import './sheets/_connection.css';
 @import './sheets/_family.css';
 @import './sheets/_npc.css';
@@ -120,7 +124,6 @@
 
 /* App windows */
 @import './apps/_monologue-editor.css';
-@import './apps/_session-log-preview.css';
 @import './apps/_persona-editor.css';
 @import './apps/_dock.css';
 @import './apps/_desire-reminder.css';
@@ -147,7 +150,6 @@
 
 @import './apps/_letter-composer.css';
 @import './apps/_epistolary-wizard.css';
-@import './apps/_novel-reader.css';
 @import './apps/_event-command-center.css';
 @import './apps/_event-popover.css';
 @import './apps/_novel-phase-popup.css';
@@ -161,15 +163,20 @@
 @import './apps/_story-beats.css';
 
 /* Session-recap surfaces — GM notes hub + player welcome modal. */
-@import './apps/_session-notes.css';
 @import './apps/_cast-of-characters.css';
 @import './apps/_gm-tools-popover.css';
-@import './apps/_session-debrief.css';
-@import './apps/_session-recaps.css';
 @import './apps/_session-greeting.css';
 
 /* The Cabinet — post-MVP §9 player module menu. */
 @import './apps/_cabinet.css';
+
+/* File Picker layout fix — keeps Upload/Selected above the Cabinet tray and
+ * pinned when a folder has many files. After _cabinet.css so the :has()
+ * demotion rule comes later than the tray's own z-index. */
+@import './apps/_file-picker.css';
+
+/* The Chapter Book — pasted recaps, flipped through like the Cast book. */
+@import './apps/_chapter-book.css';
 
 /* Sidebar tab filter — narrows Foundry's right-edge sidebar to the player
  * allowlist (chat / actors / items / macros / playlists). Body class

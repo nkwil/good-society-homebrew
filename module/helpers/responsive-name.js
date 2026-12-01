@@ -4,8 +4,8 @@
  * Strategy: actually MEASURE whether the rendered name overflows its
  * container, and shrink until it fits. Character-count heuristics turned
  * out too brittle (proportional fonts: 'W' is ~2.5× the width of 'i', and
- * the 56-px Lavishly Yours-faced ornament initial is much wider than the
- * 36-px Lora input characters), so we just iterate the scale down.
+ * the 56-px ornament initial is much wider than the 36-px input
+ * characters), so we just iterate the scale down.
  *
  * Each `.dossier-cameo__name` container sets a CSS custom property
  * `--gs-name-scale` consumed by:
@@ -103,6 +103,163 @@ export function fitDossierNames(rootEl, { signal } = {}) {
       input.addEventListener(
         'input',
         () => _applyToContainer(container),
+        signal ? { signal } : undefined,
+      );
+    }
+  }
+
+  // The ID card's name inputs ride along on the same render pass.
+  fitIdCardNames(rootEl, { signal });
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+ * ID-card name fitting
+ *
+ * Same problem as the cameo, different markup. `.gs-idcard__honorific`
+ * and `.gs-idcard__name` are plain inputs with no ornament sibling, so
+ * the cameo's flex-children sum doesn't apply — an input that is too
+ * narrow for its value simply scrolls, and the tail of a long name is
+ * silently cut off at the right edge with no visual cue that it is
+ * there. ("Peggy Wonkington-Jaggsly" at 42 px needs 554 px and gets 414.)
+ *
+ * The fit test is therefore just scrollWidth vs clientWidth, and the
+ * scale lands on the element itself as `--gs-fit-scale`, which its CSS
+ * rule multiplies into the base font-size.
+ * ────────────────────────────────────────────────────────────────────── */
+
+/** Inputs that shrink to fit, and how far each may shrink. */
+const FIT_INPUTS = [
+  { selector: '.gs-idcard__name', min: 0.5 },
+  { selector: '.gs-idcard__honorific', min: 0.6 },
+  // Secondary lines shrink less far: they are already small, and below
+  // ~11px they stop being readable at table distance.
+  { selector: '.gs-idcard__epithet', min: 0.75 },
+  { selector: '.gs-idcard__field-input', min: 0.7 },
+  { selector: '.dossier-inner-conflict__side-input', min: 0.65 },
+];
+
+/** Inputs that size to their own value (so flanking ornaments hug the
+ *  text), then shrink their type if the value outgrows the container. */
+const HUG_INPUTS = [
+  { selector: '.gs-conncard__honorific', min: 0.7 },
+];
+
+/** Width an input needs to show its whole value (or its placeholder). */
+function _contentWidth(input) {
+  input.style.width = '1px';
+  void input.offsetWidth;
+  // scrollWidth includes padding; +2 covers the caret and sub-pixel slop.
+  return input.scrollWidth + 2;
+}
+
+/**
+ * Size the input to its value. When the flex container clamps it (the
+ * eyebrow's max-width), step the type down until the value fits.
+ */
+function _hugInput(input, min) {
+  for (let s = SCALE_MAX; s >= min - 1e-9; s -= SCALE_STEP) {
+    input.style.setProperty('--gs-fit-scale', s.toFixed(3));
+    input.style.width = `${_contentWidth(input)}px`;
+    void input.offsetWidth;
+    if (_inputFits(input)) return;
+  }
+  input.style.setProperty('--gs-fit-scale', String(min));
+  input.style.width = `${_contentWidth(input)}px`;
+}
+
+/** True when the input's value fits inside its own box. */
+function _inputFits(input) {
+  if (!input.clientWidth) return true;  // not laid out yet — bail
+  return input.scrollWidth <= input.clientWidth + 1;
+}
+
+/** Step `--gs-fit-scale` down on one input until its value fits. */
+function _fitInput(input, min) {
+  input.style.setProperty('--gs-fit-scale', String(SCALE_MAX));
+  void input.offsetWidth;
+  if (_inputFits(input)) return;
+
+  for (let s = SCALE_MAX - SCALE_STEP; s >= min; s -= SCALE_STEP) {
+    input.style.setProperty('--gs-fit-scale', s.toFixed(3));
+    void input.offsetWidth;
+    if (_inputFits(input)) return;
+  }
+  // Floor reached. A name longer than this shrinks no further — past a
+  // point an unreadably small name is worse than a truncated one.
+  input.style.setProperty('--gs-fit-scale', String(min));
+}
+
+/**
+ * Shrink the ID card's honorific + name to fit their boxes, and keep
+ * them fitted as the user types.
+ *
+ * Called from `fitDossierNames` so both sheets pick it up through the
+ * `_onRender` call they already make — no new wiring per sheet.
+ *
+ * @param {HTMLElement} rootEl
+ * @param {object}      [opts]
+ * @param {AbortSignal} [opts.signal]
+ */
+export function fitIdCardNames(rootEl, { signal } = {}) {
+  if (!rootEl) return;
+  _fitAllIdCard(rootEl, signal);
+
+  // Widths are measured in whatever face is loaded at the time. If the
+  // web font arrives after this render, every measurement was taken in the
+  // fallback face and is wrong — re-fit once fonts settle. (Without this,
+  // a title sized in Helvetica can end up clipped once Nunito lands.)
+  const fonts = document.fonts;
+  if (fonts) {
+    fonts.ready.then(() => {
+      if (!signal?.aborted && rootEl.isConnected) _refitIdCard(rootEl);
+    });
+    fonts.addEventListener(
+      'loadingdone',
+      () => { if (rootEl.isConnected) _refitIdCard(rootEl); },
+      signal ? { signal } : undefined,
+    );
+  }
+}
+
+/**
+ * Re-measure every fitted input without re-binding listeners.
+ *
+ * Exported for the sheets' card ⇄ mechanics flip: inputs on the face that
+ * was `display: none` at render time measured as zero width and were left
+ * at full size, so they must be re-fitted the moment that face is shown.
+ *
+ * @param {HTMLElement} rootEl
+ */
+export function refitIdCardNames(rootEl) {
+  if (rootEl) _refitIdCard(rootEl);
+}
+
+function _refitIdCard(rootEl) {
+  for (const { selector, min } of HUG_INPUTS) {
+    for (const input of rootEl.querySelectorAll(selector)) _hugInput(input, min);
+  }
+  for (const { selector, min } of FIT_INPUTS) {
+    for (const input of rootEl.querySelectorAll(selector)) _fitInput(input, min);
+  }
+}
+
+function _fitAllIdCard(rootEl, signal) {
+  for (const { selector, min } of HUG_INPUTS) {
+    for (const input of rootEl.querySelectorAll(selector)) {
+      requestAnimationFrame(() => _hugInput(input, min));
+      input.addEventListener(
+        'input',
+        () => _hugInput(input, min),
+        signal ? { signal } : undefined,
+      );
+    }
+  }
+  for (const { selector, min } of FIT_INPUTS) {
+    for (const input of rootEl.querySelectorAll(selector)) {
+      requestAnimationFrame(() => _fitInput(input, min));
+      input.addEventListener(
+        'input',
+        () => _fitInput(input, min),
         signal ? { signal } : undefined,
       );
     }

@@ -4,12 +4,12 @@
  * by the postinstall npm script (scripts/copy-fonts.mjs).
  * Do not reference node_modules paths here — Foundry does not serve node_modules.
  *
- * Lavishly Yours — post-MVP §7.1 ornament face, used in exactly one place
- * (the dossier name initial per §4.2). Loaded from Google Fonts; the
- * `--gs-ornament` CSS variable falls back to other script faces and
- * ultimately to italic display if Google Fonts is blocked / unreachable.
+ * Lavishly Yours (post-MVP §7.1's ornament face) was retired 2026-11-16 —
+ * illegible at every size it was used. Its Google Fonts import is gone
+ * with it, so world load no longer makes an outbound request for a face
+ * nothing renders; `--gs-ornament` in _variables.css now resolves to the
+ * display stack.
  */
-@import url('https://fonts.googleapis.com/css2?family=Lavishly+Yours&display=swap');
 
 /* Lora — house display + Clayton, roger (fallback) */
 @font-face {

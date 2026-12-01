@@ -292,7 +292,7 @@
   min-width: 0;
 }
 
-/* The character name. The Lavishly Yours-faced first letter sits before
+/* The character name. The ornament-faced first letter sits before
  * the editable input as a ceremonial drop cap (per §4.2 — the sole
  * ornament-face exception). The input value is the slice (everything
  * after the first letter); when no persona is active the input has
@@ -1458,14 +1458,18 @@
 .dossier-inner-conflict__side-input {
   font-family: var(--gs-display);
   font-weight: 500;
-  font-size: 20px;
+  /* Shrinks to fit via --gs-fit-scale (fitIdCardNames). */
+  font-size: calc(20px * var(--gs-fit-scale, 1));
   color: var(--gs-headers);
   background: transparent;
   border: 0;
   border-bottom: 1px dashed transparent;
   padding: 2px 4px;
+  /* Was also `max-width: 180px` — while the grid column it sits in is
+   * ~420px, so "Filial Obligation to Family" lost its last word to a cap
+   * nothing needed. The grid track is the bound. */
   width: 100%;
-  max-width: 180px;
+  min-width: 0;
   text-align: center;
   transition: border-color 120ms ease, background 120ms ease;
 }

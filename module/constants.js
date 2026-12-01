@@ -217,27 +217,27 @@ export const COWORK_SURFACES = [
   // the drawer. Custom SVG icons live under assets/cabinet/<id>.svg and are
   // referenced by CHROME_ICONS.cabinetRail (further down) — when present,
   // the icon supersedes the railGlyph letters.
-  { id: 'my-characters-dock',    group: 'system',  label: 'GOODSOCIETY.cabinet.surface.dock',          railGlyph: 'D',  hideBodyClass: 'gs-hide-dock',        defaultVisible: true  },
-  { id: 'gs-dashboard-launch',   group: 'system',  label: 'GOODSOCIETY.cabinet.surface.dashboard',     railGlyph: 'PI', kind: 'launcher', launcherKey: 'dashboard'   },
-  { id: 'gs-novel-reader-launch',group: 'system',  label: 'GOODSOCIETY.cabinet.surface.novelReader',   railGlyph: 'NR', kind: 'launcher', launcherKey: 'novelReader' },
-  { id: 'tool-rumours',          group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.rumourBoard',   railGlyph: 'RB', kind: 'launcher', launcherKey: 'rumours'  },
+  { id: 'my-characters-dock',    group: 'system',  label: 'GOODSOCIETY.cabinet.surface.dock',          railGlyph: 'D', railLabel: 'GOODSOCIETY.cabinet.rail.dock',  hideBodyClass: 'gs-hide-dock',        defaultVisible: true  },
+  { id: 'gs-dashboard-launch',   group: 'system',  label: 'GOODSOCIETY.cabinet.surface.dashboard',     railGlyph: 'PI', railLabel: 'GOODSOCIETY.cabinet.rail.dashboard', kind: 'launcher', launcherKey: 'dashboard'   },
+  { id: 'gs-chapter-book-launch', group: 'system',  label: 'GOODSOCIETY.cabinet.surface.chapterBook',   railGlyph: 'CB', railLabel: 'GOODSOCIETY.cabinet.rail.chapterBook', kind: 'launcher', launcherKey: 'chapterBook' },
+  { id: 'tool-rumours',          group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.rumourBoard',   railGlyph: 'RB', railLabel: 'GOODSOCIETY.cabinet.rail.rumourBoard', kind: 'launcher', launcherKey: 'rumours'  },
   // Inbox: opens the Epistolary Wizard on the Inbox tab. Available outside
   // the Epistolary phase so players can review past letters anytime. The
   // Wizard's Compose tab covers letter-writing, so there is no separate
   // Letter Composer entry — Inbox inherits the composer's rail icon slot.
-  { id: 'tool-inbox',            group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.inbox',         railGlyph: 'LC', kind: 'launcher', launcherKey: 'inbox'    },
+  { id: 'tool-inbox',            group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.inbox',         railGlyph: 'LC', railLabel: 'GOODSOCIETY.cabinet.rail.inbox', kind: 'launcher', launcherKey: 'inbox'    },
   // Monologue: opens the monologue-token spend flow (target picker → overlay).
   // The MT-accounting is handled inside the trigger flow — see
   // module/apps/monologue-overlay.js#openMonologueFromCabinet.
-  { id: 'tool-monologue',        group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.monologue',     railGlyph: 'MO', kind: 'launcher', launcherKey: 'monologue' },
-  { id: 'tool-calendar',         group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.calendar',      railGlyph: 'ET', kind: 'launcher', launcherKey: 'calendar' },
+  { id: 'tool-monologue',        group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.monologue',     railGlyph: 'MO', railLabel: 'GOODSOCIETY.cabinet.rail.monologue', kind: 'launcher', launcherKey: 'monologue' },
+  { id: 'tool-calendar',         group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.calendar',      railGlyph: 'ET', railLabel: 'GOODSOCIETY.cabinet.rail.calendar', kind: 'launcher', launcherKey: 'calendar' },
   // Cast of Characters — player viewer. GM uses the "Manage Cast" entry
   // in GM tools; everyone (GM included) can also open the viewer here.
-  { id: 'tool-cast',             group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.cast',          railGlyph: 'CA', kind: 'launcher', launcherKey: 'cast' },
+  { id: 'tool-cast',             group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.cast',          railGlyph: 'CA', railLabel: 'GOODSOCIETY.cabinet.rail.cast', kind: 'launcher', launcherKey: 'cast' },
   // GM Tools — opens the same popover as the scene-control gears button.
   // Rail-visible for GMs so there's a one-click path even if the scene
   // control column overflows the viewport.
-  { id: 'tool-gm-tools',         group: 'gmTools', label: 'GOODSOCIETY.cabinet.surface.gmTools',       railGlyph: 'GM', kind: 'launcher', gmOnly: true, launcherKey: 'gmTools' },
+  { id: 'tool-gm-tools',         group: 'gmTools', label: 'GOODSOCIETY.cabinet.surface.gmTools',       railGlyph: 'GM', railLabel: 'GOODSOCIETY.cabinet.rail.gmTools', kind: 'launcher', gmOnly: true, launcherKey: 'gmTools' },
   // Informational popups — drawer-only (no railGlyph) so they don't clutter
   // the rail, but always accessible from the drawer for re-reading.
   { id: 'tool-pregame',          group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.pregame',       kind: 'launcher', launcherKey: 'pregame'    },
@@ -248,7 +248,6 @@ export const COWORK_SURFACES = [
   // Session Recaps — unified viewer for everyone. GM gets edit
   // affordances; players read. Supersedes the standalone Session Notes
   // hub + Debrief Viewer (both removed from the Cabinet below).
-  { id: 'tool-session-recaps',   group: 'tools',   label: 'GOODSOCIETY.cabinet.surface.sessionRecaps',  railGlyph: 'SR', kind: 'launcher', launcherKey: 'sessionRecaps' },
 
   // ── Drawer-only entries (no railGlyph → not in rail) ─────────────────────
   // Cycle HUD: persistent UI but the toggle is drawer-only so the rail stays
@@ -260,10 +259,8 @@ export const COWORK_SURFACES = [
 
   // GM Tools (launchers, GM-only)
   { id: 'gm-tool-events',        group: 'gmTools', label: 'GOODSOCIETY.cabinet.surface.eventCommandCenter', kind: 'launcher', gmOnly: true, launcherKey: 'events'      },
-  { id: 'gm-tool-cast-manage',   group: 'gmTools', label: 'GOODSOCIETY.cabinet.surface.castManage',       kind: 'launcher', gmOnly: true, launcherKey: 'castManage'  },
   { id: 'gm-tool-organizer',     group: 'gmTools', label: 'GOODSOCIETY.cabinet.surface.npcOrganizer',     kind: 'launcher', gmOnly: true, launcherKey: 'organizer'   },
   { id: 'gm-tool-permissions',   group: 'gmTools', label: 'GOODSOCIETY.cabinet.surface.bulkPermissions',  kind: 'launcher', gmOnly: true, launcherKey: 'permissions' },
-  { id: 'gm-tool-session-log',   group: 'gmTools', label: 'GOODSOCIETY.cabinet.surface.sessionLogOpen',   kind: 'launcher', gmOnly: true, launcherKey: 'sessionLog'  },
   // GM-only session notes hub (public JournalEntries grouped by cycle) +
   // greeting composer (auto-pop welcome for players). Notes feed the
   // greeting (composer's "Insert latest session note" picks the newest).
@@ -325,7 +322,6 @@ export const CHROME_ICONS = {
     'gs-calendar':   { asset: `${ASSETS_BASE}/chrome-icons/gs-calendar.svg`,        label: 'chromeIcon.sceneControls.gsCalendar' },
     'gs-letter':     { asset: `${ASSETS_BASE}/chrome-icons/gs-letter.svg`,          label: 'chromeIcon.sceneControls.gsLetter' },
     'gs-rumours':    { asset: `${ASSETS_BASE}/chrome-icons/gs-rumours.svg`,         label: 'chromeIcon.sceneControls.gsRumours' },
-    'gs-novel-reader':{ asset: `${ASSETS_BASE}/chrome-icons/gs-novel-reader.svg`,   label: 'chromeIcon.sceneControls.gsNovelReader' },
   },
 
   sidebarTabs: {
@@ -349,7 +345,6 @@ export const CHROME_ICONS = {
   cabinetRail: {
     'my-characters-dock':     { asset: `${ASSETS_BASE}/cabinet/my-characters-dock.svg`,     label: 'GOODSOCIETY.cabinet.surface.dock'           },
     'gs-dashboard-launch':    { asset: `${ASSETS_BASE}/cabinet/public-info-dashboard.svg`,  label: 'GOODSOCIETY.cabinet.surface.dashboard'      },
-    'gs-novel-reader-launch': { asset: `${ASSETS_BASE}/cabinet/novel-reader.svg`,           label: 'GOODSOCIETY.cabinet.surface.novelReader'    },
     'tool-rumours':           { asset: `${ASSETS_BASE}/cabinet/rumour-board.svg`,           label: 'GOODSOCIETY.cabinet.surface.rumourBoard'    },
     // Inbox reuses the letter-composer rail icon — the standalone Letter
     // Composer cabinet entry was removed (the Epistolary Wizard's Compose
@@ -358,6 +353,10 @@ export const CHROME_ICONS = {
     'tool-monologue':         { asset: `${ASSETS_BASE}/cabinet/monologue.svg`,              label: 'GOODSOCIETY.cabinet.surface.monologue'      },
     'tool-calendar':          { asset: `${ASSETS_BASE}/cabinet/event-timeline.svg`,         label: 'GOODSOCIETY.cabinet.surface.calendar'       },
     'tool-cast':              { asset: `${ASSETS_BASE}/cabinet/cast.svg`,                   label: 'GOODSOCIETY.cabinet.surface.cast'           },
+    // Open book with a ribbon — the Chapter Book (2026-11-16).
+    'gs-chapter-book-launch': { asset: `${ASSETS_BASE}/cabinet/chapter-book.svg`,           label: 'GOODSOCIETY.cabinet.surface.chapterBook'    },
+    // Skeleton key — the GM keeps the keys to the house (2026-11-16).
+    'tool-gm-tools':          { asset: `${ASSETS_BASE}/cabinet/gm-tools.svg`,               label: 'GOODSOCIETY.cabinet.surface.gmTools'        },
   },
 
   // Journal-entry-type glyphs (patch-journal-elevation §13.2). Rendered at the

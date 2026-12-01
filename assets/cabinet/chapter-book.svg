@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="112" height="112">
+  <!-- The Chapter Book — an open book with a ribbon bookmark. Black-fill
+       silhouette like the other cabinet icons: the rail tints it through
+       mask-image, so only the shape matters. Page lines are cut out
+       (evenodd) rather than drawn, and kept thick so they survive being
+       rendered at ~35px. -->
+  <path fill="#000000" fill-rule="evenodd" d="
+    M 53 30 C 42 22, 24 20, 8 24 L 8 86 C 24 82, 42 84, 53 92 Z
+    M 16 38 C 26 35, 36 36, 45 40 L 45 45 C 36 41, 26 40, 16 43 Z
+    M 16 51 C 26 48, 36 49, 45 53 L 45 58 C 36 54, 26 53, 16 56 Z
+    M 16 64 C 26 61, 36 62, 45 66 L 45 71 C 36 67, 26 66, 16 69 Z
+
+    M 59 30 C 70 22, 88 20, 104 24 L 104 86 C 88 82, 70 84, 59 92 Z
+    M 96 38 C 86 35, 76 36, 67 40 L 67 45 C 76 41, 86 40, 96 43 Z
+    M 96 51 C 86 48, 76 49, 67 53 L 67 58 C 76 54, 86 53, 96 56 Z
+    M 96 64 C 86 61, 76 62, 67 66 L 67 71 C 76 67, 86 66, 96 69 Z"/>
+  <!-- Ribbon bookmark hanging from the spine, swallowtail end -->
+  <path fill="#000000" d="M 52.5 86 L 59.5 86 L 59.5 106 L 56 101 L 52.5 106 Z"/>
+</svg>

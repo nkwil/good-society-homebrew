@@ -120,3 +120,34 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* ── Minimal NPC sheet (2026-11-09) ──────────────────────────────────
+ *
+ * The sheet was reduced to portrait + name + notes; the GM authors
+ * character detail as artwork in the Cast of Characters book instead.
+ * These rules adjust the dossier shell for the much shorter content —
+ * without them the page keeps the tall layout the full dossier needed
+ * and the notes card floats in a large empty field.
+ */
+
+.dossier-stage--npc-min .dossier-page--solo {
+  min-height: 0;
+  gap: 18px;
+}
+
+/* No bio-chip row under the name any more, so the cameo can sit tighter. */
+.dossier-cameo--npc-min {
+  align-items: center;
+  padding-bottom: 8px;
+}
+
+/* GM capabilities row — quiet, right-aligned, separated by a hairline so
+ * it reads as chrome rather than as part of the notes. */
+.dossier-npc-min__gm {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--gs-hairlines);
+}

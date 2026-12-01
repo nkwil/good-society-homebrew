@@ -1,0 +1,80 @@
+/* File Picker — keep Upload and Selected reachable.
+ *
+ * Two separate problems produced the same symptom (the Upload row sitting
+ * under the Cabinet tray, apparently unusable):
+ *
+ *   1. STACKING. The Cabinet is `z-index: 1000 !important` so the tray is
+ *      never hidden behind a launched module window. Foundry's own windows
+ *      live around z-index 100, so the file picker renders UNDER the tray —
+ *      and the picker's footer is exactly where the tray sits.
+ *
+ *   2. HEIGHT. The picker has no height in its DEFAULT_OPTIONS, so it grows
+ *      with the directory listing. A folder with many files pushes the
+ *      Upload and Selected rows past the bottom of the viewport entirely.
+ *
+ * Fixes, in order:
+ *   - While a picker is open, demote the Cabinet below Foundry's window
+ *     range. The tray stays visible, just behind the dialog, so the picker's
+ *     footer is readable and clickable. It returns to the top the moment the
+ *     picker closes — no JS, no state to get stuck.
+ *   - Cap the picker to the viewport and make the FILE LIST the only thing
+ *     that scrolls, so the two footers stay pinned and visible no matter how
+ *     many files a folder holds.
+ *
+ * Layout only — the picker's colours are still out of scope for the chrome
+ * theme (see foundry-chrome.css header).
+ *
+ * `[id^="file-picker"]` rather than `#file-picker`: ApplicationV2 uniquifies
+ * ids when more than one instance is open (file-picker-1, file-picker-2…).
+ */
+
+/* ── 1. Let the picker sit above the Cabinet tray ──────────────────── */
+
+/* The Cabinet pins itself with `#gs-cabinet, .application.gs-cabinet`.
+ * That ID selector scores (1,0,0), so a class-only override loses even
+ * with !important — the id has to appear here too. `body:has(…) #gs-cabinet`
+ * is (1,1,1) and wins. */
+body:has([id^="file-picker"]) #gs-cabinet,
+body:has([id^="file-picker"]) .application.gs-cabinet {
+  /* Below Foundry's window range (~100) but still above the canvas. */
+  z-index: 80 !important;
+}
+
+/* ── 2. Fit the picker to the viewport, pin its footers ────────────── */
+
+[id^="file-picker"].application {
+  /* 60px keeps a margin off the viewport edges. The picker has no height
+   * in DEFAULT_OPTIONS, so this is a cap on auto growth, not a fight with
+   * an inline height Foundry has set. */
+  max-height: calc(100vh - 60px);
+}
+
+[id^="file-picker"].application > .window-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* The window itself must not scroll — if it does, the footers scroll
+   * away with everything else, which is the bug we're fixing. */
+  overflow: hidden;
+}
+
+/* The directory listing is the only scroller. */
+[id^="file-picker"].application .body[data-files] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Upload + Selected rows, and the action buttons, stay put. */
+[id^="file-picker"].application .subfooter,
+[id^="file-picker"].application .form-footer {
+  flex: none;
+}
+
+/* A hairline above the pinned footer so it reads as chrome rather than as
+ * the last row of the file list. */
+[id^="file-picker"].application .subfooter {
+  border-top: 0.5px solid var(--gs-hairlines);
+  padding-top: 10px;
+  margin-top: 2px;
+}

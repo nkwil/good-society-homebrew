@@ -14,11 +14,10 @@ import { castMagicSkill } from '../helpers/cast-magic.js';
 import { THEME_REGISTRY } from '../constants.js';
 import { profilePic } from '../helpers/profile-pic.js';
 import { bindAutogrowTextareas } from '../helpers/textarea-autogrow.js';
-import { fitDossierNames } from '../helpers/responsive-name.js';
+import { fitDossierNames, refitIdCardNames } from '../helpers/responsive-name.js';
 import { pronounsFor } from '../helpers/pronouns.js';
 import { openMonologueTrigger } from '../apps/monologue-overlay.js';
 import { ARCHETYPE_CHOICES } from '../data-models/major-character.js';
-import { toggleCastInclusion, castPinContext } from '../apps/cast-of-characters.js';
 import { bindImageUploadOn, setActorPortrait } from '../helpers/upload-image.js';
 import { showsGmUi, viewerOwns } from '../helpers/player-preview.js';
 
@@ -105,6 +104,9 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
       // prototypeToken.texture.src. The post-MVP §8.5 profilePic() helper
       // resolves cameos from the token image, so this is the canonical path.
       pickToken:       MajorCharacterSheet.#pickToken,
+      pickFullBody:       MajorCharacterSheet.#pickFullBody,
+      toggleMechanics:       MajorCharacterSheet.#toggleMechanics,
+      clearFullBody:       MajorCharacterSheet.#clearFullBody,
       // Edit-button-next-to-eyebrow handler for HTML fields (desire, notes,
       // notesObjectives, backstory). Forwards the click to Foundry's
       // built-in {{editor}} edit anchor so we don't reimplement editor
@@ -127,13 +129,18 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
       // GM-only pin in the eyebrow row that adds / removes this actor from
       // the player-facing Cast of Characters viewer. Mirrors the Cast
       // Manager's row toggle (shared helper so both paths stay consistent).
-      toggleCastInclusion: MajorCharacterSheet.#toggleCastInclusion,
     },
   };
 
   // Post-MVP §4.4.1 — instance-tracked spread that survives ApplicationV2's
   // re-renders. Persists in-session only; resets to 'character' on close.
   _currentSpread = 'character';
+
+  /** Whether the ID card is flipped to its mechanics face. Instance state
+   *  so ApplicationV2 re-renders don't bounce the user back to the card.
+   *  Deliberately separate from `_currentSpread`: the alt-spread system
+   *  hides this PART wholesale, which would hide the mechanics with it. */
+  _showMechanics = false;
 
   // Post-MVP §4 dossier — single `book` PART that emits the leather-book
   // shell with a two-page character spread. The `dossierExtras` PART
@@ -481,9 +488,9 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
       system,
       tabGroups: this.tabGroups,
       // GM-only "add to cast" pin for the sheet header (shared partial).
-      castPin: castPinContext(this.actor),
       // Identity
       portraitUrl,
+      fullBodyUrl: this.actor.system?.bio?.fullBodyUrl ?? '',
       portraitInitial,
       displayName,
       roleTitle,
@@ -714,6 +721,9 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
     // Re-apply the active spread after every render (ApplicationV2 resets
     // .is-active to the default in the HTML otherwise).
     this._applyCurrentSpread();
+    // Same for the card/mechanics face — a re-render triggered by an edit
+    // on the mechanics page must not bounce the user back to the card.
+    this._applyMechanicsFace();
   }
 
   // ── Drop handler ──────────────────────────────────────────────────────────
@@ -1314,6 +1324,51 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
    * The world folder is always writable, so we point there unless the
    * actor already has a non-default token image (then open at its folder).
    */
+  /** Flip between the ID card and its mechanics face. */
+  static #toggleMechanics() {
+    this._showMechanics = !this._showMechanics;
+    this._applyMechanicsFace();
+  }
+
+  /** Toggle the stage class the ID-card CSS keys off. */
+  _applyMechanicsFace() {
+    const stage = this.element?.querySelector('.dossier-stage');
+    if (!stage) return;
+    stage.classList.toggle('is-showing-mechanics', !!this._showMechanics);
+    // The face just shown was display:none when the fitter last ran, so
+    // its inputs measured as zero width. Re-fit now that they have layout.
+    refitIdCardNames(stage);
+  }
+
+  /**
+   * Full-body artwork for the ID card's left panel.
+   *
+   * Deliberately NOT routed through setActorPortrait: that helper writes
+   * the token image, and the full body is a different asset with a
+   * different job. Only `system.bio.fullBodyUrl` changes here, so a
+   * character's token keeps showing the close-cropped portrait.
+   */
+  static async #pickFullBody() {
+    const FP = foundry.applications.apps.FilePicker?.implementation ?? globalThis.FilePicker;
+    if (!FP) {
+      ui.notifications?.error('FilePicker is unavailable in this Foundry build.');
+      return;
+    }
+    const stored = this.actor.system?.bio?.fullBodyUrl;
+    new FP({
+      type: 'image',
+      current: stored || `worlds/${game.world?.id ?? ''}/`,
+      callback: async (path) => {
+        if (!path) return;
+        await this.actor.update({ 'system.bio.fullBodyUrl': path });
+      },
+    }).render(true);
+  }
+
+  static async #clearFullBody() {
+    await this.actor.update({ 'system.bio.fullBodyUrl': '' });
+  }
+
   static async #pickToken(event, target) {
     const FP = foundry.applications.apps.FilePicker?.implementation ?? globalThis.FilePicker;
     if (!FP) {
@@ -1515,11 +1570,5 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
     const pin = this.element?.querySelector('input[data-theme-pin]');
     if (pin) pin.value = themeId;
     await this.actor.update({ 'system.theme': themeId });
-  }
-
-  /** Flip the inCast flag via the shared helper (GM-only). */
-  static async #toggleCastInclusion() {
-    await toggleCastInclusion(this.actor);
-    this.render();
   }
 }

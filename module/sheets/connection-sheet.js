@@ -7,10 +7,9 @@ import { openPersonaEditor } from '../apps/persona-editor.js';
 import { openPersonaSwitcherPopover } from '../apps/persona-switcher-popover.js';
 import { profilePic, profileName } from '../helpers/profile-pic.js';
 import { CONNECTION_FULL_THEME_REGISTRY } from '../constants.js';
-import { fitDossierNames } from '../helpers/responsive-name.js';
+import { fitDossierNames, refitIdCardNames } from '../helpers/responsive-name.js';
 import { bindAutogrowTextareas } from '../helpers/textarea-autogrow.js';
 import { pronounsFor } from '../helpers/pronouns.js';
-import { toggleCastInclusion, castPinContext } from '../apps/cast-of-characters.js';
 import { bindImageUploadOn, setActorPortrait } from '../helpers/upload-image.js';
 import { viewerOwns } from '../helpers/player-preview.js';
 
@@ -36,7 +35,10 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Single-page dossier — one paper card on the dark desk, 220×220 cameo
     // top-left. Width sized to comfortably hold the impression cards two
     // columns wide if needed but defaults to one. Height auto.
-    position: { width: 760, height: 'auto' },
+    // Sized to the Figma card's proportions (956 × 656). A fixed height
+    // matters here: with 'auto' the two artwork panels grow to their
+    // images' natural height and the card ends up far taller than wide.
+    position: { width: 980, height: 740 },
     window: { contentClasses: ['gs-connection-sheet'] },
     // ApplicationV2 sheets do NOT auto-submit form inputs by default.
     // Without this, every named input/textarea on the sheet (name field,
@@ -58,6 +60,9 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       removeImpression: ConnectionSheet.#removeImpression,
       toggleResolvePip: ConnectionSheet.#toggleResolvePip,
       pickToken: ConnectionSheet.#pickToken,
+      pickFullBody: ConnectionSheet.#pickFullBody,
+      clearFullBody: ConnectionSheet.#clearFullBody,
+      toggleMechanics: ConnectionSheet.#toggleMechanics,
       addPersona: ConnectionSheet.#addPersona,
       switchPersona: ConnectionSheet.#switchPersona,
       // Same edit-button-next-to-eyebrow pattern as the Major dossier — the
@@ -73,7 +78,6 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // variants + 7 Major themes including secret). Only shown when no
       // persona is active; persona themes are edited via the persona editor.
       editTrueIdentityTheme: ConnectionSheet.#editTrueIdentityTheme,
-      toggleCastInclusion:   ConnectionSheet.#toggleCastInclusion,
     },
   };
 
@@ -190,8 +194,8 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ...ctx,
       actor: this.actor,
       system,
-      castPin: castPinContext(this.actor),
       portraitUrl,
+      fullBodyUrl: this.actor.system?.bio?.fullBodyUrl ?? '',
       portraitInitial,
       displayName,
       hasActivePersona,
@@ -219,6 +223,9 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   _onRender(context, options) {
     super._onRender(context, options);
+
+    // Keep the card/details face across re-renders.
+    this._applyMechanicsFace();
 
     // Auto-grow wrapping textareas (bio-line role, etc.) — belt-and-
     // suspenders alongside CSS `field-sizing: content` for older Chromium.
@@ -291,6 +298,47 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #switchPersona(event, target) {
     await switchPersona(this.actor, target.dataset.personaId ?? '');
+  }
+
+  /** Whether the card is flipped to its details face. Instance state so
+   *  ApplicationV2 re-renders don't bounce back to the card. */
+  _showMechanics = false;
+
+  static #toggleMechanics() {
+    this._showMechanics = !this._showMechanics;
+    this._applyMechanicsFace();
+  }
+
+  _applyMechanicsFace() {
+    const stage = this.element?.querySelector('.dossier-stage');
+    if (!stage) return;
+    stage.classList.toggle('is-showing-mechanics', !!this._showMechanics);
+    // The face just shown was display:none when the fitter last ran, so
+    // its inputs measured as zero width. Re-fit now that they have layout.
+    refitIdCardNames(stage);
+  }
+
+  /** Full-body artwork. Not routed through setActorPortrait — that writes
+   *  the token image, and this is a separate asset. */
+  static async #pickFullBody() {
+    const FP = foundry.applications.apps.FilePicker?.implementation ?? globalThis.FilePicker;
+    if (!FP) {
+      ui.notifications?.error('FilePicker is unavailable in this Foundry build.');
+      return;
+    }
+    const stored = this.actor.system?.bio?.fullBodyUrl;
+    new FP({
+      type: 'image',
+      current: stored || `worlds/${game.world?.id ?? ''}/`,
+      callback: async (path) => {
+        if (!path) return;
+        await this.actor.update({ 'system.bio.fullBodyUrl': path });
+      },
+    }).render(true);
+  }
+
+  static async #clearFullBody() {
+    await this.actor.update({ 'system.bio.fullBodyUrl': '' });
   }
 
   /** Click portrait → FilePicker → write the picked image to the right
@@ -467,11 +515,5 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     if (result === null || result === undefined) return;
     await this.actor.update({ 'system.bio.description': result });
-  }
-
-  /** GM pin: toggle cast inclusion for this Connection. */
-  static async #toggleCastInclusion() {
-    await toggleCastInclusion(this.actor);
-    this.render();
   }
 }

@@ -101,6 +101,16 @@ export class MajorCharacterDataModel extends foundry.abstract.TypeDataModel {
         temperamentGiven: new NumberField({ integer: true, initial: 0 }),
         temperamentTaken: new NumberField({ integer: true, initial: 0 }),
         portraitUrl: new StringField({ initial: '' }),
+        // Epithet — the quiet line under the name on the ID card
+        // ("of the House of Hart · eldest daughter"). Free-form, and
+        // distinct from `title`, which is the honorific that sits ABOVE
+        // the name ("Miss", "Lord"). Empty by default.
+        epithet: new StringField({ initial: '' }),
+        // Full-body artwork for the ID card's left panel. Separate from the
+        // portrait: the portrait is cropped close and doubles as the token,
+        // this is the standing figure. Empty renders the silhouette
+        // placeholder rather than a broken image.
+        fullBodyUrl: new StringField({ initial: '' }),
       }),
       theme: new StringField({
         required: true,

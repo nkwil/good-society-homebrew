@@ -2,16 +2,11 @@
  * @typedef {import('@league-of-foundry-developers/foundry-vtt-types').Actor} Actor
  */
 
-import { switchPersona } from '../helpers/persona-swap.js';
-import { openPersonaEditor } from '../apps/persona-editor.js';
-import { openPersonaSwitcherPopover } from '../apps/persona-switcher-popover.js';
 import { profilePic, profileName } from '../helpers/profile-pic.js';
 import { fitDossierNames } from '../helpers/responsive-name.js';
-import { pronounsFor } from '../helpers/pronouns.js';
 import { bindAutogrowTextareas } from '../helpers/textarea-autogrow.js';
-import { toggleCastInclusion, castPinContext } from '../apps/cast-of-characters.js';
 import { bindImageUploadOn, setActorPortrait } from '../helpers/upload-image.js';
-import { viewerOwns } from '../helpers/player-preview.js';
+import { viewerOwns, showsGmUi } from '../helpers/player-preview.js';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -49,17 +44,12 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     actions: {
       promoteToConnection: NpcSheet.#promoteToConnection,
       grantToPlayer:       NpcSheet.#grantToPlayer,
-      addPublicTag:        NpcSheet.#addPublicTag,
-      addPersona:          NpcSheet.#addPersona,
-      switchPersona:       NpcSheet.#switchPersona,
       pickToken:           NpcSheet.#pickToken,
       // Same DialogV2 textarea pattern as Major's editField + Connection's
       // editDescription — read-only enriched HTML on the sheet, ✎ button
       // opens the editor.
       editDescription:     NpcSheet.#editDescription,
       // Persona switcher popover — same plumbing as Major + Connection.
-      openPersonaSwitcher: NpcSheet.#openPersonaSwitcher,
-      toggleCastInclusion: NpcSheet.#toggleCastInclusion,
     },
   };
 
@@ -75,8 +65,7 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const portraitUrl = profilePic(this.actor);
     const displayName = profileName(this.actor);
     const portraitInitial = (displayName?.[0] ?? '?').toUpperCase();
-    const activePersonaExplicit = !!system.activePersonaId;
-    const hasActivePersona = activePersonaExplicit;
+    const hasActivePersona = !!system.activePersonaId;
 
     // Enrich description for read-only render on the dossier card; editing
     // happens via DialogV2 textarea (#editDescription action handler).
@@ -91,19 +80,15 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ...ctx,
       actor: this.actor,
       system,
-      castPin: castPinContext(this.actor),
       portraitUrl,
       portraitInitial,
       displayName,
       hasActivePersona,
-      activePersonaExplicit,
       // Parsed pronoun set — see Major / Connection sheet for usage.
-      pronouns: pronounsFor(this.actor),
       enrichedDescription,
-      publicTags: system.sceneInfo?.publicTags ?? [],
-      hoverSummary: system.sceneInfo?.hoverSummary ?? '',
-      personas: system.personas ?? [],
-      activePersonaId: system.activePersonaId ?? '',
+      // Presentation-level, so the GM row disappears while previewing as a
+      // player (who would see a disabled no-op otherwise).
+      isGM: showsGmUi(),
     };
   }
 
@@ -189,39 +174,6 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     new DocumentOwnershipConfig(this.actor, {}).render(true);
   }
 
-  static async #addPublicTag() {
-    const tag = await foundry.applications.api.DialogV2.prompt({
-      window: { title: game.i18n.localize('GOODSOCIETY.sceneTag.addTitle') },
-      content: `<label style="display:block;margin-bottom:6px">${game.i18n.localize('GOODSOCIETY.sceneTag.label')}<input type="text" name="tag" style="width:100%;margin-top:4px" /></label>`,
-      ok: {
-        label: game.i18n.localize('GOODSOCIETY.sceneTag.confirm'),
-        callback: (_ev, button) => button.form.elements.tag.value.trim(),
-      },
-    });
-    if (!tag) return;
-    const current = this.actor.system.sceneInfo?.publicTags ?? [];
-    await this.actor.update({ 'system.sceneInfo.publicTags': [...current, tag] });
-  }
-
-  static async #addPersona() {
-    openPersonaEditor(this.actor);
-  }
-
-  static async #switchPersona(event, target) {
-    await switchPersona(this.actor, target.dataset.personaId ?? '');
-  }
-
-  /** Open the persona-switcher popover anchored to the pill button. Same
-   *  plumbing as Major + Connection — persona-switcher-popover.js owns the
-   *  popover lifecycle. The third arg is the "+ add persona" callback. */
-  static #openPersonaSwitcher(event, target) {
-    openPersonaSwitcherPopover(
-      this.actor,
-      target,
-      () => openPersonaEditor(this.actor),
-    );
-  }
-
   /** Edit the description in a DialogV2 textarea — same pattern as the
    *  Major dossier's #editField and the Connection sheet's #editDescription.
    *  The card on the sheet renders enriched HTML read-only; this opens the
@@ -290,11 +242,5 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       },
     });
     return picker.render(true);
-  }
-
-  /** GM pin: toggle cast inclusion for this NPC. */
-  static async #toggleCastInclusion() {
-    await toggleCastInclusion(this.actor);
-    this.render();
   }
 }

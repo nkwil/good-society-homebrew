@@ -105,13 +105,14 @@ export async function endSession() {
     console.warn('GS | session-end card failed:', err);
   }
 
-  // Open the Recaps viewer for the GM focused on the just-ended session
-  // so they can write the summary while it's fresh.
+  // Open the Chapter Book for the GM so they can paste the chapter recap
+  // in while the session is fresh. Lazy import keeps this helper free of
+  // a hard dependency on the app.
   try {
-    const { openSessionRecaps } = await import('../apps/session-recaps.js');
-    openSessionRecaps({ focusSessionNumber: sessionNumber });
+    const { openChapterBook } = await import('../apps/chapter-book.js');
+    openChapterBook();
   } catch (err) {
-    console.warn('GS | auto-open recaps failed:', err);
+    console.warn('GS | auto-open chapter book failed:', err);
   }
 
   ui.notifications?.info(
@@ -135,15 +136,16 @@ async function _handleSessionStarted(_payload) {
 }
 
 async function _handleSessionEnded({ sessionNumber }) {
-  // Non-GM players get the debrief modal. The GM is the one who clicked
-  // "End Session"; prompting them to also write a note would be noise.
-  if (game.user?.isGM) return;
-  try {
-    const { openSessionDebrief } = await import('../apps/session-debrief.js');
-    openSessionDebrief({ sessionNumber });
-  } catch (err) {
-    console.warn('GS | open session debrief failed:', err);
-  }
+  // Players used to get a debrief modal here, and their notes were read
+  // back in the Session Debrief Viewer / Session Recaps. Both of those
+  // surfaces were retired in favour of the GM's hand-written Chapter
+  // Book, so the prompt was collecting notes nothing could display —
+  // worse than not asking. Nothing happens on session end for players now.
+  //
+  // Any notes already written survive untouched in each user's
+  // `flags['good-society-homebrew'].sessionDebriefNotes`, so this is
+  // reversible if the loop is ever wanted back.
+  void sessionNumber;
 }
 
 /** Register the socket listener. Call once at ready. */

@@ -37,20 +37,17 @@ import { runPhaseSplash } from './hooks/phase-splash.js';
 import { registerMonologueSocket } from './apps/monologue-overlay.js';
 import { registerStoryBeatSocket } from './apps/story-beat-overlay.js';
 import { registerLetterQueueSocket } from './helpers/letter-queue.js';
-import { registerNovelReaderHooks, openNovelReader } from './apps/novel-reader.js';
+import { openChapterBook, refreshChapterBook, migrateSessionRecapsToChapters } from './apps/chapter-book.js';
 import { syncArrivalToCanvas } from './apps/arrival.js';
 import { renderCabinet } from './apps/cabinet.js';
 import { register as registerPlayerPreview } from './helpers/player-preview.js';
 import { openNovelPhasePopup } from './apps/novel-phase-popup.js';
 import { refreshEventCommandCenter } from './apps/event-command-center.js';
 import { openPregameChecklist, maybeAutoOpenPregameChecklist } from './apps/pregame-checklist.js';
-import { openSessionNotes, registerSessionNotesHooks } from './apps/session-notes.js';
-import { openCastOfCharacters, openCastManager, registerCastHooks } from './apps/cast-of-characters.js';
+import { openCastOfCharacters, refreshCastApps } from './apps/cast-of-characters.js';
 import {
   startSession, endSession, isSessionActive, registerSessionMechanismSocket,
 } from './helpers/session-mechanism.js';
-import { openSessionDebriefViewer, registerSessionDebriefHooks } from './apps/session-debrief-viewer.js';
-import { openSessionRecaps, registerSessionRecapsHooks } from './apps/session-recaps.js';
 import { openSessionGreetingComposer } from './apps/session-greeting-composer.js';
 import { openSessionGreeting } from './apps/session-greeting.js';
 import { maybeAutoOpenSessionSurface } from './hooks/session-greeting-auto.js';
@@ -101,12 +98,22 @@ const GS_COMPONENT_PARTIALS = {
   'persona-switcher':
     'systems/good-society-homebrew/templates/partials/persona-switcher.hbs',
   // GM-only cast-inclusion pin shown in actor-sheet headers.
-  'cast-pin':
-    'systems/good-society-homebrew/templates/partials/cast-pin.hbs',
 };
 
 Hooks.once('init', async function () {
   // ── Settings ─────────────────────────────────────────────────────────────
+  // Cast of Characters — ordered list of uploaded page images.
+  // `config: false` because it is authored from the book itself, not from
+  // the settings panel. onChange re-renders the open book on every client,
+  // which is how players see a page the GM just added.
+  game.settings.register('good-society-homebrew', 'castPages', {
+    scope: 'world',
+    config: false,
+    type: Array,
+    default: [],
+    onChange: () => { try { refreshCastApps(); } catch {} },
+  });
+
   game.settings.register('good-society-homebrew', 'activeSpeakerActorId', {
     scope: 'client',
     config: false,
@@ -360,6 +367,20 @@ Hooks.once('init', async function () {
   });
   // Session Recaps — one entry per session (title + summary + timestamps).
   // GM writes; everyone reads. See helpers/session-mechanism.js.
+  // The Chapter Book — ordered list of hand-written chapter recaps.
+  // `config: false` because it's authored from the book itself. onChange
+  // re-renders the open book on every client, which is how players see a
+  // chapter the GM just pasted in.
+  game.settings.register('good-society-homebrew', 'chapters', {
+    scope: 'world', config: false, type: Array, default: [],
+    onChange: () => { try { refreshChapterBook(); } catch {} },
+  });
+  // Guards the one-time import of old Session Recaps into chapters, so a
+  // GM who deletes every chapter doesn't get the old recaps resurrected.
+  game.settings.register('good-society-homebrew', 'chaptersImportedFromRecaps', {
+    scope: 'world', config: false, type: Boolean, default: false,
+  });
+
   game.settings.register('good-society-homebrew', 'sessionRecaps', {
     scope: 'world', config: false, type: Object, default: {},
   });
@@ -613,14 +634,6 @@ Hooks.once('init', async function () {
     config: true,
     type: String,
     default: '',
-  });
-  game.settings.register('good-society-homebrew', 'novelReaderEnabled', {
-    name: 'GOODSOCIETY.settings.novelReaderEnabled.name',
-    hint: 'GOODSOCIETY.settings.novelReaderEnabled.hint',
-    scope: 'client',
-    config: true,
-    type: Boolean,
-    default: true,
   });
   game.settings.register('good-society-homebrew', 'autoCreateCycleDividers', {
     name: 'GOODSOCIETY.settings.autoCreateCycleDividers.name',
@@ -1113,11 +1126,10 @@ Hooks.once('ready', () => safeRegister('monologueSocket', registerMonologueSocke
 Hooks.once('ready', () => safeRegister('storyBeatSocket', registerStoryBeatSocket));
 Hooks.once('ready', () => safeRegister('letterQueueSocket', registerLetterQueueSocket));
 // Novel Reader auto-open on game-end hook.
-safeRegister('novelReaderHooks', registerNovelReaderHooks);
+// One-time: carry any old Session Recaps across into the Chapter Book
+// before that surface disappears, so nothing hand-written is lost.
+Hooks.once('ready', () => { migrateSessionRecapsToChapters().catch(err =>
+  console.warn('GS | chapter import failed:', err)); });
 // Session Notes: refresh the app when a sessionNote JournalEntry is edited
 // externally (rename in sidebar, delete from directory, etc).
-safeRegister('sessionNotesHooks', registerSessionNotesHooks);
-safeRegister('castHooks',         registerCastHooks);
 safeRegister('sessionSocket',     registerSessionMechanismSocket);
-safeRegister('sessionDebriefHooks', registerSessionDebriefHooks);
-safeRegister('sessionRecapsHooks',  registerSessionRecapsHooks);

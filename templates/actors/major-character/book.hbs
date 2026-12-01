@@ -40,167 +40,246 @@
 
   <div class="dossier-book">
 
-    <article class="dossier-spread is-active" data-spread="character">
+    {{!-- ═══════════ SPREAD 1 — the ID card ═══════════════════════════
+         Per Natalie's Figma (GS-Items → "Character ID Card v2"). The card
+         is the face of the sheet: who this person is. Everything
+         mechanical lives on the `mechanics` spread behind it.
 
-      {{!-- ─────────────── LEFT PAGE — public reputation ─────────────── --}}
+         Every colour comes from the house variables — the Figma file is
+         built on the same tokens (gs/paper, gs/brand, gs/accent-pink …),
+         so there is nothing to hardcode here. --}}
+    <article class="dossier-spread is-active" data-spread="character">
+      <div class="gs-idcard">
+
+        <div class="gs-idcard__body">
+
+          {{!-- Left — full-body artwork. Click to upload/choose; the panel
+               is also a drop target (wired in _onRender). --}}
+          <div class="gs-idcard__fullbody">
+            <button type="button"
+                    class="gs-idcard__fullbody-frame"
+                    data-action="pickFullBody"
+                    data-upload-target="fullBody"
+                    title="{{localize 'GOODSOCIETY.idcard.fullBodyHint'}}"
+                    aria-label="{{localize 'GOODSOCIETY.idcard.fullBodyHint'}}">
+              {{#if fullBodyUrl}}
+                <img class="gs-idcard__fullbody-img" src="{{fullBodyUrl}}" alt="{{displayName}}" />
+              {{else}}
+                {{!-- Empty state is a single quiet glyph, not copy: the
+                     affordance stays, the clutter doesn't. --}}
+                <span class="gs-idcard__fullbody-empty" aria-hidden="true">+</span>
+              {{/if}}
+            </button>
+            {{#if fullBodyUrl}}
+              <button type="button"
+                      class="gs-idcard__fullbody-clear"
+                      data-action="clearFullBody"
+                      title="{{localize 'GOODSOCIETY.idcard.fullBodyClear'}}"
+                      aria-label="{{localize 'GOODSOCIETY.idcard.fullBodyClear'}}">&times;</button>
+            {{/if}}
+          </div>
+
+          {{!-- Right — identity and prose --}}
+          <div class="gs-idcard__right">
+
+            <div class="gs-idcard__identity">
+              {{!-- Portrait doubles as the token image: #pickToken routes
+                   through setActorPortrait, which writes
+                   prototypeToken.texture.src (or the active persona's
+                   tokenImageUrl). --}}
+              <button type="button"
+                      class="gs-idcard__portrait"
+                      data-action="pickToken"
+                      data-upload-target="portrait"
+                      title="{{localize 'GOODSOCIETY.idcard.portraitHint'}}">
+                {{#if portraitUrl}}
+                  <img class="gs-idcard__portrait-img" src="{{portraitUrl}}" alt="{{displayName}}" />
+                {{else}}
+                  <span class="gs-idcard__portrait-initial">{{portraitInitial}}</span>
+                {{/if}}
+              </button>
+
+              <div class="gs-idcard__nameblock">
+                <input type="text"
+                       class="gs-idcard__honorific"
+                       name="system.bio.title"
+                       value="{{system.bio.title}}"
+                       aria-label="{{localize 'GOODSOCIETY.idcard.honorific'}}" />
+
+                {{!-- `name` is dropped while a persona is active so the form
+                     serializer can't rename the actor to the persona
+                     (§16 submitOnChange foot-gun). --}}
+                <input type="text"
+                       class="gs-idcard__name"
+                       {{#unless hasActivePersona}}name="name"{{/unless}}
+                       value="{{displayName}}"
+                       {{#if hasActivePersona}}readonly{{/if}}
+                       aria-label="{{localize 'GOODSOCIETY.idcard.name'}}" />
+
+                <input type="text"
+                       class="gs-idcard__epithet"
+                       name="system.bio.epithet"
+                       value="{{system.bio.epithet}}"
+                       aria-label="{{localize 'GOODSOCIETY.idcard.epithet'}}" />
+
+                <button type="button"
+                        class="gs-idcard__persona"
+                        data-action="openPersonaSwitcher">
+                  <span class="gs-idcard__persona-label">{{localize "GOODSOCIETY.idcard.persona"}}</span>
+                  <span class="gs-idcard__persona-name">
+                    {{#if activePersonaExplicit}}{{displayName}}{{else}}{{localize "GOODSOCIETY.idcard.trueIdentity"}}{{/if}} &#9662;
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {{!-- Hairline ornament --}}
+            <div class="gs-idcard__rule" aria-hidden="true">
+              <span class="gs-idcard__rule-line"></span>
+              <span class="gs-idcard__rule-mark">&#10022;</span>
+              <span class="gs-idcard__rule-heart">&#9829;</span>
+              <span class="gs-idcard__rule-mark">&#10022;</span>
+              <span class="gs-idcard__rule-line"></span>
+            </div>
+
+            {{!-- Stats --}}
+            <div class="gs-idcard__stats">
+              <div class="gs-idcard__stat">
+                <span class="gs-idcard__stat-label">{{localize "GOODSOCIETY.dossier.ageWord"}}</span>
+                <input type="number" class="gs-idcard__stat-value gs-idcard__stat-value--input"
+                       name="system.bio.age" value="{{system.bio.age}}" min="0" step="1"
+                       aria-label="{{localize 'GOODSOCIETY.dossier.ageWord'}}" />
+              </div>
+              <div class="gs-idcard__stat">
+                <span class="gs-idcard__stat-label">{{localize "GOODSOCIETY.idcard.pronouns"}}</span>
+                <select class="gs-idcard__stat-value gs-idcard__stat-value--select" name="system.bio.pronouns">
+                  <option value=""          {{#if (eq system.bio.pronouns "")}}selected{{/if}}>{{localize "GOODSOCIETY.dossier.pronounsPlaceholder"}}</option>
+                  <option value="she/her"   {{#if (eq system.bio.pronouns "she/her")}}selected{{/if}}>she/her</option>
+                  <option value="he/him"    {{#if (eq system.bio.pronouns "he/him")}}selected{{/if}}>he/him</option>
+                  <option value="they/them" {{#if (eq system.bio.pronouns "they/them")}}selected{{/if}}>they/them</option>
+                  <option value="she/they"  {{#if (eq system.bio.pronouns "she/they")}}selected{{/if}}>she/they</option>
+                  <option value="he/they"   {{#if (eq system.bio.pronouns "he/they")}}selected{{/if}}>he/they</option>
+                  <option value="xe/xem"    {{#if (eq system.bio.pronouns "xe/xem")}}selected{{/if}}>xe/xem</option>
+                  <option value="ze/zir"    {{#if (eq system.bio.pronouns "ze/zir")}}selected{{/if}}>ze/zir</option>
+                </select>
+              </div>
+              <div class="gs-idcard__stat">
+                <span class="gs-idcard__stat-label">{{localize "GOODSOCIETY.dossier.peerage"}}</span>
+                <select class="gs-idcard__stat-value gs-idcard__stat-value--select" name="system.bio.peerage">
+                  <option value="royalty"      {{#if (eq system.bio.peerage "royalty")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.royalty"}}</option>
+                  <option value="nobility"     {{#if (eq system.bio.peerage "nobility")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.nobility"}}</option>
+                  <option value="gentry"       {{#if (eq system.bio.peerage "gentry")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.gentry"}}</option>
+                  <option value="commoner"     {{#if (eq system.bio.peerage "commoner")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.commoner"}}</option>
+                  <option value="impoverished" {{#if (eq system.bio.peerage "impoverished")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.impoverished"}}</option>
+                </select>
+              </div>
+              <div class="gs-idcard__stat">
+                <span class="gs-idcard__stat-label">{{localize "GOODSOCIETY.idcard.family"}}</span>
+                <span class="gs-idcard__stat-value">{{#if familyName}}{{familyName}}{{else}}&mdash;{{/if}}</span>
+              </div>
+            </div>
+
+            {{!-- Appearance --}}
+            <div class="gs-idcard__field">
+              <span class="gs-idcard__field-label">{{localize "GOODSOCIETY.idcard.appearance"}}</span>
+              <input type="text"
+                     class="gs-idcard__field-input"
+                     name="system.bio.appearance"
+                     value="{{system.bio.appearance}}"
+                     aria-label="{{localize 'GOODSOCIETY.idcard.appearance'}}" />
+            </div>
+
+            {{!-- Heart's Desire — the dialogue box --}}
+            <div class="gs-idcard__dialogue">
+              <div class="gs-idcard__dialogue-head">
+                <span class="gs-idcard__field-label">{{localize "GOODSOCIETY.idcard.heartsDesire"}}</span>
+                <button class="dossier-edit-btn" type="button"
+                        data-action="editField" data-field="desire"
+                        title="Edit" aria-label="Edit Desire"><span aria-hidden="true">&#9998;</span></button>
+                <button class="gs-visibility-flag gs-visibility-flag--{{visibility.desire}} dossier-vis-flag"
+                        type="button" data-action="toggleVisibility" data-field="desire"
+                        aria-label="Desire visibility: {{visibility.desire}}">
+                  <span class="gs-visibility-flag__glyph">{{#if (eq visibility.desire "public")}}&#9679;{{else if (eq visibility.desire "redacted")}}&#8856;{{else}}&#9675;{{/if}}</span>
+                </button>
+              </div>
+              {{#if (eq visibility.desire "redacted")}}
+                <div class="gs-redacted-bar">[redacted]</div>
+              {{else}}
+                {{!-- No placeholder prose: an unwritten desire shows as
+                     nothing at all. The label and its edit button are the
+                     affordance. --}}
+                {{#if enrichedDesire}}
+                  <div class="gs-idcard__dialogue-body">{{{enrichedDesire}}}</div>
+                {{/if}}
+              {{/if}}
+            </div>
+
+            {{!-- Backstory --}}
+            <div class="gs-idcard__field gs-idcard__field--prose">
+              <span class="gs-idcard__field-label">
+                {{localize "GOODSOCIETY.private.backstory"}}
+                <button class="dossier-edit-btn" type="button"
+                        data-action="editField" data-field="backstory"
+                        title="Edit" aria-label="Edit Backstory"><span aria-hidden="true">&#9998;</span></button>
+                <button class="gs-visibility-flag gs-visibility-flag--{{visibility.backstory}} dossier-vis-flag"
+                        type="button" data-action="toggleVisibility" data-field="backstory"
+                        aria-label="Backstory visibility: {{visibility.backstory}}">
+                  <span class="gs-visibility-flag__glyph">{{#if (eq visibility.backstory "public")}}&#9679;{{else if (eq visibility.backstory "redacted")}}&#8856;{{else}}&#9675;{{/if}}</span>
+                </button>
+              </span>
+              {{#if (eq visibility.backstory "redacted")}}
+                <div class="gs-redacted-bar">[redacted]</div>
+              {{else}}
+                <div class="gs-idcard__prose">
+                  {{#if backstoryTeaser}}
+                    <p>{{backstoryTeaser}}</p>
+                  {{else if enrichedBackstory}}
+                    {{{enrichedBackstory}}}
+                  {{/if}}
+                  {{#if (or backstoryTeaser enrichedBackstory)}}
+                    <button type="button" class="gs-idcard__more"
+                            data-action="showSpread" data-goto="backstory-1">
+                      {{localize "GOODSOCIETY.private.continueReading"}} &#8599;
+                    </button>
+                  {{/if}}
+                </div>
+              {{/if}}
+            </div>
+
+          </div>
+        </div>
+
+        {{!-- Footer — the one way through to the mechanics face. --}}
+        <footer class="gs-idcard__foot">
+          {{!-- Dedicated toggle rather than `showSpread`: the alt-spread
+               system hides this whole PART and renders spreads from
+               `dossierExtras` instead, so a mechanics spread living here
+               would vanish the moment it was selected. --}}
+          <button type="button" class="gs-idcard__to-mechanics"
+                  data-action="toggleMechanics">
+            {{localize "GOODSOCIETY.idcard.toMechanics"}} &#8599;
+          </button>
+        </footer>
+
+      </div>
+    </article>
+
+    {{!-- ═══════════ SPREAD 2 — mechanics ══════════════════════════════
+         Everything the ID card deliberately leaves out: reputation,
+         conditions, pending changes, inner conflicts, the token economy,
+         magic & skills, connections. Reached from the card's footer and
+         dismissed with Escape or the back control (existing
+         #backToDossier machinery). --}}
+    <article class="dossier-spread" data-spread="mechanics">
       <div class="dossier-page dossier-page-left">
 
-        {{!-- Cameo header: token + bio chips + name + role + persona/theme controls --}}
-        <header class="dossier-cameo">
-          <button type="button"
-                  class="dossier-cameo__frame"
-                  data-action="pickToken"
-                  title="{{localize "GOODSOCIETY.cameo.pickTokenTitle"}}">
-            {{#if profilePicUrl}}
-              <img class="dossier-cameo__img" src="{{profilePicUrl}}" alt="{{displayName}}" />
-            {{else}}
-              <span class="dossier-cameo__initial">{{portraitInitial}}</span>
-            {{/if}}
+        <header class="gs-idcard__mech-head">
+          <button type="button" class="gs-idcard__back" data-action="toggleMechanics">
+            &#8249; {{localize "GOODSOCIETY.idcard.backToCard"}}
           </button>
-          <div class="dossier-cameo__body">
-            {{!-- Name with Lavishly Yours-faced ornament initial. The
-                 ornament IS the first letter — it visually replaces the M
-                 in "MC3", so the visible input only renders the slice
-                 ("C3") for editing. A hidden field carries the full
-                 reconstructed name back to form-submit so actor.name
-                 stays correct. The pair is kept in sync by a small
-                 listener wired in major-character-sheet.js#_onRender. --}}
-            {{!-- Name input is the canonical name field. Previously split
-                 between an ornament span ({{firstLetter}}) + a sliced
-                 input + a hidden mirror, with a JS handler stitching them
-                 back together — but that froze the FIRST letter at render
-                 time, so users couldn't change it (typing "Burt" into the
-                 input would save as "NBurt"). Single field, full value,
-                 `name="name"` directly: type what you mean. --}}
-            <h1 class="dossier-cameo__name">
-              <input class="dossier-cameo__name-input"
-                     type="text"
-                     {{#unless hasActivePersona}}name="name"{{/unless}}
-                     value="{{displayName}}"
-                     {{#if hasActivePersona}}readonly title="To rename the actor, clear the persona selection first."{{/if}}
-                     placeholder="{{localize 'GOODSOCIETY.sheet.namePlaceholder'}}" />
-            </h1>
-            {{!-- Subhead — system.bio.title. Reads as a quiet honorific
-                 directly below the name (e.g. "Duke of Cloudcandle").
-                 Rendered as a <textarea rows="1"> instead of <input> so
-                 long titles ("Young Master of the Willowood House…") wrap
-                 to a second line instead of being clipped. `field-sizing:
-                 content` (CSS) handles auto-grow; `rows="1"` is the
-                 collapsed default. --}}
-            <textarea class="dossier-cameo__subhead"
-                      rows="1"
-                      data-autogrow
-                      name="system.bio.title"
-                      placeholder="{{localize 'GOODSOCIETY.cameo.titlePlaceholder'}}">{{system.bio.title}}</textarea>
-
-            {{!-- Pronouns — small footnote line under the subhead. A real
-                 `<select>` (not a `<datalist>`) so all options stay available
-                 after a selection — the datalist filtered visible options
-                 down to substring matches of the current value, which made
-                 it feel like switching pronouns broke the picker. --}}
-            <p class="dossier-cameo__pronouns-line">
-              <select class="dossier-cameo__pronouns-select"
-                      name="system.bio.pronouns"
-                      title="{{localize 'GOODSOCIETY.dossier.pronounsHint'}}">
-                <option value=""           {{#if (eq system.bio.pronouns "")}}selected{{/if}}>{{localize "GOODSOCIETY.dossier.pronounsPlaceholder"}}</option>
-                <option value="she/her"    {{#if (eq system.bio.pronouns "she/her")}}selected{{/if}}>she/her</option>
-                <option value="he/him"     {{#if (eq system.bio.pronouns "he/him")}}selected{{/if}}>he/him</option>
-                <option value="they/them"  {{#if (eq system.bio.pronouns "they/them")}}selected{{/if}}>they/them</option>
-                <option value="she/they"   {{#if (eq system.bio.pronouns "she/they")}}selected{{/if}}>she/they</option>
-                <option value="he/they"    {{#if (eq system.bio.pronouns "he/they")}}selected{{/if}}>he/they</option>
-                <option value="xe/xem"     {{#if (eq system.bio.pronouns "xe/xem")}}selected{{/if}}>xe/xem</option>
-                <option value="ze/zir"     {{#if (eq system.bio.pronouns "ze/zir")}}selected{{/if}}>ze/zir</option>
-              </select>
-            </p>
-
-            {{!-- Bio line — combined "[N] years of age | Peerage". The age
-                 is editable inline; peerage is the social-standing selector.
-                 Archetype lives on its own row below the bio line. --}}
-            <p class="dossier-cameo__bio-line">
-              <input type="number"
-                     class="dossier-cameo__age-input"
-                     name="system.bio.age"
-                     value="{{system.bio.age}}"
-                     min="0"
-                     step="1"
-                     aria-label="{{localize 'GOODSOCIETY.dossier.ageWord'}}" />
-              <span class="dossier-cameo__bio-line-text">{{localize "GOODSOCIETY.dossier.yearsOfAge"}}</span>
-              <span class="dossier-cameo__bio-line-sep" aria-hidden="true">|</span>
-              <select class="dossier-cameo__peerage-select"
-                      name="system.bio.peerage"
-                      aria-label="{{localize 'GOODSOCIETY.dossier.peerage'}}">
-                <option value="royalty"      {{#if (eq system.bio.peerage "royalty")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.royalty"}}</option>
-                <option value="nobility"     {{#if (eq system.bio.peerage "nobility")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.nobility"}}</option>
-                <option value="gentry"       {{#if (eq system.bio.peerage "gentry")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.gentry"}}</option>
-                <option value="commoner"     {{#if (eq system.bio.peerage "commoner")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.commoner"}}</option>
-                <option value="impoverished" {{#if (eq system.bio.peerage "impoverished")}}selected{{/if}}>{{localize "GOODSOCIETY.major.peerage.impoverished"}}</option>
-              </select>
-            </p>
-
-            {{!-- Archetype — character-role pool that drives the random-event
-                 system. Kept OUT of the form serializer (no `name` attr) per
-                 the §16 anti-pattern; the change listener in
-                 module/sheets/major-character-sheet.js _onRender writes
-                 `system.bio.archetype` directly. --}}
-            <p class="dossier-cameo__archetype-line" data-tooltip-key="archetype">
-              <span class="dossier-cameo__archetype-label">{{localize "GOODSOCIETY.dossier.archetype"}}</span>
-              <select class="dossier-cameo__archetype-select"
-                      data-archetype-select
-                      aria-label="{{localize 'GOODSOCIETY.dossier.archetype'}}">
-                {{#each archetypeChoices}}
-                  <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-                {{/each}}
-              </select>
-            </p>
-
-            {{!-- Descriptors — appearance + temperament, side-by-side.
-                 Each is an editable input with a muted footnote-style
-                 label below it (input on top, label underneath). --}}
-            <div class="dossier-cameo__descriptors">
-              <div class="dossier-cameo__descriptor">
-                <input type="text"
-                       class="dossier-cameo__descriptor-input"
-                       name="system.bio.appearance"
-                       value="{{system.bio.appearance}}"
-                       placeholder="{{localize 'GOODSOCIETY.dossier.appearancePlaceholder'}}" />
-                <label class="dossier-cameo__descriptor-label">{{localize "GOODSOCIETY.dossier.appearanceLabel"}}</label>
-              </div>
-              <div class="dossier-cameo__descriptor">
-                <input type="text"
-                       class="dossier-cameo__descriptor-input"
-                       name="system.bio.temperamentDescription"
-                       value="{{system.bio.temperamentDescription}}"
-                       placeholder="{{localize 'GOODSOCIETY.dossier.temperamentPlaceholder'}}" />
-                <label class="dossier-cameo__descriptor-label">{{localize "GOODSOCIETY.dossier.temperamentLabel"}}</label>
-              </div>
-            </div>
-
-            {{!-- Persona pill is the canonical identity switcher. Each
-                 persona carries its own `theme` field set via the persona
-                 editor; switching personas swaps the dossier's visual
-                 cascade automatically.
-
-                 The "true identity" theme (actor.system.theme) is editable
-                 via a small ✎ button visible ONLY when true identity is
-                 the active selection. The button opens a DialogV2 with a
-                 theme picker — handler is #editTrueIdentityTheme in
-                 major-character-sheet.js. When a persona is active, edit
-                 that persona's theme via the persona editor instead. --}}
-            <div class="dossier-cameo__controls">
-              {{> persona-switcher actor=actor displayName=displayName activePersonaExplicit=activePersonaExplicit}}
-              {{#unless hasActivePersona}}
-                <button type="button"
-                        class="dossier-cameo__edit-identity-btn"
-                        data-action="editTrueIdentityTheme"
-                        title="{{localize 'GOODSOCIETY.dossier.editTrueIdentityTheme'}}"
-                        aria-label="Edit true identity theme">
-                  <span aria-hidden="true">✎</span>
-                </button>
-              {{/unless}}
-              {{> cast-pin castPin=castPin}}
-            </div>
-          </div>
+          <span class="gs-eyebrow">{{localize "GOODSOCIETY.idcard.mechanics"}}</span>
         </header>
+
 
         {{!-- Reputation criteria (with family crest medallion) --}}
         <section class="dossier-section dossier-criteria">

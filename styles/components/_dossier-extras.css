@@ -304,7 +304,7 @@
 }
 
 /* Drop-cap on the very first letter of the very first paragraph —
- * Lavishly Yours-faced when the registered font is available, else the
+ * Ornament-faced when the registered font is available, else the
  * theme's display face. Brand color so it picks up each character's theme. */
 .dossier-backstory-page__body p:first-child::first-letter {
   font-family: var(--gs-display);

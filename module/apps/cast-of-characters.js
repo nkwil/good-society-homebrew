@@ -1,121 +1,104 @@
 /**
- * Cast of Characters — one app, two modes.
+ * Cast of Characters — a blank book of uploaded pages.
  *
- *   • Viewer (`openCastOfCharacters`) — player-facing, read-only grid of
- *     every actor the GM has included. Grouped by type (Majors /
- *     Connections / NPCs). Portrait + persona-aware name + subtitle. Click
- *     an entry to open their sheet (subject to Foundry permissions —
- *     players without OBSERVER see what Foundry allows them to see).
+ * This replaces the earlier actor-driven cast (a grid built from actors
+ * flagged `inCast`, with a separate GM manager mode). The GM authors
+ * character information as graphics outside Foundry and uploads each one
+ * as a page; the system does not try to model what is on them.
  *
- *   • Manager (`openCastManager`) — GM-only toggle grid. One switch per
- *     actor; flipping it writes `actor.flags[NS].inCast`. The viewer
- *     refreshes live when the flag changes.
+ * Why the change: maintaining NPC/Connection sheet data purely so a cast
+ * grid could render it was more bookkeeping than the table wanted. A page
+ * of artwork carries the same information with none of the upkeep.
  *
- * The inclusion flag has three states:
- *   - `true`  → shown in the viewer
- *   - `false` → hidden from the viewer
- *   - `undefined` → fall back to the type default (Majors default to
- *                   shown; Connections and NPCs default to hidden). Lets
- *                   the GM start with "the party is already in the cast,
- *                   now I'll add the people they've met."
+ * ── Storage ───────────────────────────────────────────────────────────
  *
- * Persona-awareness: the viewer uses `profilePic` / `profileName` so a
- * Secret-persona actor shows the persona's face and name, never the
- * underlying true identity. The manager shows the actor's true name
- * (plus persona hint when active) so the GM knows who they're toggling.
+ * One world setting, `castPages`, holding an ordered array of
+ * `{ id, img, label }`. World settings replicate over Foundry's socket for
+ * free, so a page the GM adds appears for every connected player within a
+ * round trip — the same reasoning as the Event Timeline (§15, B-11).
+ *
+ * Writes are GM-only because world settings are GM-writable only. Players
+ * never need to write here: the book is read-only for them by design.
+ *
+ * ── Images ────────────────────────────────────────────────────────────
+ *
+ * Pages store a path, not image data. Uploading happens through Foundry's
+ * own FilePicker, so the file lands in the world's data directory and is
+ * served to players like any other asset.
  */
-
-import { profilePic, profileName } from '../helpers/profile-pic.js';
-import { showsGmUi, viewerOwns } from '../helpers/player-preview.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
-const NS   = 'good-society-homebrew';
-const FLAG = 'inCast';
+const NS = 'good-society-homebrew';
+const SETTING = 'castPages';
 
-const TYPE_LABEL = {
-  'major-character': 'GOODSOCIETY.castOfCharacters.group.majors',
-  'connection':      'GOODSOCIETY.castOfCharacters.group.connections',
-  'npc':             'GOODSOCIETY.castOfCharacters.group.npcs',
-};
+let _instance = null;
 
-const GROUP_ORDER = ['major-character', 'connection', 'npc'];
+/* ── Data ──────────────────────────────────────────────────────────── */
 
-let _viewerInstance  = null;
-let _managerInstance = null;
-
-/** Toggle the cast-inclusion flag on an actor. Writes the OPPOSITE of
- *  the current effective state so the first click always does what the
- *  user visibly expects, whether the row was explicit or defaulted.
- *  GM-only — a non-GM call is a silent noop. Shared across the Cast
- *  Manager and the per-sheet pin button so both routes stay consistent. */
-export async function toggleCastInclusion(actor) {
-  if (!game.user?.isGM) return;
-  if (!actor) return;
-  const nextOn = !isInCast(actor);
-  await actor.setFlag(NS, FLAG, nextOn);
-}
-
-/** Context dict for the shared cast-pin partial. GM-only; renders
- *  nothing for players. */
-export function castPinContext(actor) {
-  return {
-    show: showsGmUi() && !!actor,
-    on: isInCast(actor),
-  };
-}
-
-/** Resolve the effective inclusion for an actor — explicit flag, or
- *  the type default. */
-export function isInCast(actor) {
-  if (!actor) return false;
-  const explicit = actor.getFlag?.(NS, FLAG);
-  if (typeof explicit === 'boolean') return explicit;
-  return actor.type === 'major-character';
-}
-
-function _castCandidates() {
-  return (game.actors ?? []).filter(a => GROUP_ORDER.includes(a.type));
-}
-
-/** Open the player-facing cast viewer. */
-export function openCastOfCharacters() {
-  if (!_viewerInstance) _viewerInstance = new CastOfCharactersApp({ manage: false });
-  _viewerInstance.render({ force: true });
-  return _viewerInstance;
-}
-
-/** Open the GM-only cast manager. */
-export function openCastManager() {
-  if (!game.user?.isGM) {
-    ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.castOfCharacters.gmOnly'));
-    return null;
+/**
+ * The ordered page list. Always returns an array, even before the setting
+ * is registered or if a world has a malformed value on disk.
+ * @returns {Array<{id: string, img: string, label: string}>}
+ */
+export function getCastPages() {
+  try {
+    const raw = game.settings.get(NS, SETTING);
+    return Array.isArray(raw) ? raw.filter(p => p && typeof p.img === 'string') : [];
+  } catch {
+    return [];
   }
-  if (!_managerInstance) _managerInstance = new CastOfCharactersApp({ manage: true });
-  _managerInstance.render({ force: true });
-  return _managerInstance;
 }
 
-/** Refresh whichever instances are open — called by the updateActor hook
- *  below when a cast-related flag changes. */
-export function refreshCastApps() {
-  if (_viewerInstance?.rendered)  _viewerInstance.render();
-  if (_managerInstance?.rendered) _managerInstance.render();
+/**
+ * Persist the page list. GM-only — a non-GM call is a silent no-op rather
+ * than an error, because every caller here is already behind GM-only UI.
+ * @param {Array} pages
+ */
+async function _writePages(pages) {
+  if (!game.user?.isGM) return;
+  await game.settings.set(NS, SETTING, pages);
 }
+
+/* ── Open / refresh ────────────────────────────────────────────────── */
+
+/** Open the cast book. Available to everyone; GM controls render inside. */
+export function openCastOfCharacters() {
+  if (!_instance) _instance = new CastOfCharactersApp();
+  _instance.render({ force: true });
+  return _instance;
+}
+
+/**
+ * Re-render the book if it is open. Wired to the `castPages` setting's
+ * onChange in `good-society.js`, so every client refreshes when the GM
+ * adds, removes or reorders a page.
+ */
+export function refreshCastApps() {
+  if (_instance?.rendered) _instance.render();
+}
+
+/* ── App ───────────────────────────────────────────────────────────── */
 
 export class CastOfCharactersApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    classes: ['good-society', 'gs-cast'],
+    id: 'gs-cast-book',
+    classes: ['good-society', 'gs-cast-book'],
     window: {
       frame: true,
       positioned: true,
       title: 'GOODSOCIETY.castOfCharacters.windowTitle',
     },
-    position: { width: 640, height: 'auto' },
+    position: { width: 860, height: 760 },
     actions: {
-      openActor:    CastOfCharactersApp.#openActor,
-      toggleActor:  CastOfCharactersApp.#toggleActor,
-      resetDefault: CastOfCharactersApp.#resetDefault,
+      prevPage:   CastOfCharactersApp.#prevPage,
+      nextPage:   CastOfCharactersApp.#nextPage,
+      gotoPage:   CastOfCharactersApp.#gotoPage,
+      addPage:    CastOfCharactersApp.#addPage,
+      renamePage: CastOfCharactersApp.#renamePage,
+      movePrev:   CastOfCharactersApp.#movePrev,
+      moveNext:   CastOfCharactersApp.#moveNext,
+      removePage: CastOfCharactersApp.#removePage,
     },
   };
 
@@ -125,167 +108,182 @@ export class CastOfCharactersApp extends HandlebarsApplicationMixin(ApplicationV
     },
   };
 
-  constructor(options = {}) {
-    const { manage, ...rest } = options;
-    // Per-mode id so the two modes are distinct singletons in Foundry's
-    // instance map — otherwise the Cabinet's open/closed launcher state
-    // would conflate them.
-    rest.id = manage ? 'gs-cast-manager' : 'gs-cast-viewer';
-    super(rest);
-    this._manage = !!manage;
-  }
-
-  get title() {
-    const key = this._manage
-      ? 'GOODSOCIETY.castOfCharacters.manageTitle'
-      : 'GOODSOCIETY.castOfCharacters.viewTitle';
-    return game.i18n.localize(key);
-  }
+  /** Current page index. Per-client view state — deliberately not stored
+   *  in the world setting, so two people can read different pages at once. */
+  _index = 0;
 
   async _prepareContext(options) {
     const ctx = await super._prepareContext(options);
-    ctx.isManageMode = this._manage;
+    const pages = getCastPages();
 
-    const candidates = _castCandidates();
-    const byType = Object.fromEntries(GROUP_ORDER.map(t => [t, []]));
-    for (const actor of candidates) {
-      if (!byType[actor.type]) continue;
-      byType[actor.type].push(actor);
-    }
-    for (const type of GROUP_ORDER) {
-      byType[type].sort((a, b) => {
-        const an = this._manage ? (a.name ?? '') : (profileName(a) ?? '');
-        const bn = this._manage ? (b.name ?? '') : (profileName(b) ?? '');
-        return an.localeCompare(bn);
-      });
-    }
+    // Clamp: a page the GM removed while someone was reading it would
+    // otherwise leave this client pointing past the end of the array.
+    if (this._index > pages.length - 1) this._index = Math.max(0, pages.length - 1);
 
-    const allGroups = GROUP_ORDER.map(type => {
-      const actors = byType[type] ?? [];
-      const rows = (this._manage ? actors : actors.filter(isInCast))
-        .map(a => this._rowFor(a));
-      return {
-        type,
-        label: game.i18n.localize(TYPE_LABEL[type]),
-        rows,
-        count: rows.length,
-        isEmpty: rows.length === 0,
-      };
-    });
-    // Viewer hides empty groups so players don't see an orphan "NPCs 0"
-    // header; the manager keeps every type so the GM can see what's
-    // togglable in each. Group-level filtering here keeps the template
-    // simple (no cross-root `and`/`or` helpers needed).
-    ctx.groups = this._manage
-      ? allGroups
-      : allGroups.filter(g => g.rows.length > 0);
-    ctx.hasAny = ctx.groups.some(g => g.rows.length > 0);
+    const current = pages[this._index] ?? null;
+
+    ctx.isGM        = !!game.user?.isGM;
+    ctx.pages       = pages.map((p, i) => ({ ...p, index: i, isCurrent: i === this._index }));
+    ctx.hasPages    = pages.length > 0;
+    ctx.current     = current;
+    ctx.currentIndex = this._index;
+    ctx.pageNumber  = pages.length ? this._index + 1 : 0;
+    ctx.pageCount   = pages.length;
+    ctx.canPrev     = this._index > 0;
+    ctx.canNext     = this._index < pages.length - 1;
     return ctx;
   }
 
-  _rowFor(actor) {
-    const explicit = actor.getFlag?.(NS, FLAG);
-    const effectiveOn = isInCast(actor);
-    const defaultOn = actor.type === 'major-character';
-    const isDefault = typeof explicit !== 'boolean';
-    const trueName = actor.name;
-    const displayName = this._manage ? trueName : profileName(actor);
-    const subtitle = _subtitleFor(actor);
-    // GM can always open any actor; a player only when they have at least
-    // LIMITED on the actor. Viewer cards without openability render as
-    // static tiles (no hover affordance) so the player isn't invited to
-    // click something that would error out.
-    const canOpen = showsGmUi()
-      || viewerOwns(actor, 'LIMITED');
-    return {
-      id: actor.id,
-      displayName,
-      trueName,
-      personaHint: this._manage && profileName(actor) !== trueName
-        ? profileName(actor)
-        : '',
-      subtitle,
-      portraitUrl: profilePic(actor),
-      initial: (displayName?.[0] ?? '?').toUpperCase(),
-      effectiveOn,
-      isDefault,
-      defaultOn,
-      canOpen,
-    };
+  /* ── Navigation ─────────────────────────────────────────────────── */
+
+  static #prevPage() {
+    if (this._index <= 0) return;
+    this._index -= 1;
+    this.render();
   }
 
-  // ── Actions ───────────────────────────────────────────────────────────────
+  static #nextPage() {
+    if (this._index >= getCastPages().length - 1) return;
+    this._index += 1;
+    this.render();
+  }
 
-  static async #openActor(_ev, target) {
-    const id = target?.dataset?.actorId;
-    if (!id) return;
-    const actor = game.actors?.get(id);
-    // Honor Foundry permissions — the sheet rejects LIMITED-less users on
-    // its own, but doing it here gives a visible failure note.
-    if (!viewerOwns(actor, 'LIMITED')) {
-      ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.castOfCharacters.cannotOpen'));
+  static #gotoPage(event, target) {
+    const i = Number(target?.dataset?.index);
+    if (!Number.isInteger(i)) return;
+    this._index = i;
+    this.render();
+  }
+
+  /* ── GM editing ─────────────────────────────────────────────────── */
+
+  /**
+   * Add a page. Opens Foundry's FilePicker in image mode — the GM can pick
+   * an asset already in the world or upload a new one from the same dialog.
+   * The picker starts in the world's directory so repeat uploads land
+   * together rather than wherever the picker last happened to be.
+   */
+  static async #addPage() {
+    if (!game.user?.isGM) return;
+    const FP = foundry.applications.apps.FilePicker?.implementation ?? globalThis.FilePicker;
+    if (!FP) {
+      ui.notifications?.error('FilePicker is unavailable in this Foundry build.');
       return;
     }
-    actor.sheet?.render(true);
+    new FP({
+      type: 'image',
+      current: `worlds/${game.world?.id ?? ''}/`,
+      callback: async (path) => {
+        if (!path) return;
+        const pages = getCastPages();
+        pages.push({ id: foundry.utils.randomID(), img: path, label: '' });
+        await _writePages(pages);
+        // Land the reader on the page they just added.
+        this._index = pages.length - 1;
+        this.render();
+      },
+    }).render(true);
   }
 
-  static async #toggleActor(_ev, target) {
+  /** Give the current page a caption (or clear it by submitting empty). */
+  static async #renamePage() {
     if (!game.user?.isGM) return;
-    const id = target?.dataset?.actorId;
-    if (!id) return;
-    const actor = game.actors?.get(id);
-    if (!actor) return;
-    const nextOn = !isInCast(actor);
-    await actor.setFlag(NS, FLAG, nextOn);
+    const pages = getCastPages();
+    const page = pages[this._index];
+    if (!page) return;
+
+    const DialogV2 = foundry.applications.api.DialogV2;
+    const value = foundry.utils.escapeHTML(page.label ?? '');
+    const label = await DialogV2.prompt({
+      window: { title: game.i18n.localize('GOODSOCIETY.castOfCharacters.captionTitle') },
+      content: `
+        <p class="notes">${game.i18n.localize('GOODSOCIETY.castOfCharacters.captionHint')}</p>
+        <input type="text" name="label" value="${value}"
+               placeholder="${game.i18n.localize('GOODSOCIETY.castOfCharacters.captionPlaceholder')}" />
+      `,
+      ok: {
+        label: game.i18n.localize('GOODSOCIETY.castOfCharacters.captionConfirm'),
+        callback: (_ev, button) => button.form.elements.label.value,
+      },
+      rejectClose: false,
+    });
+    if (label === undefined || label === null) return;
+
+    pages[this._index] = { ...page, label: label.trim() };
+    await _writePages(pages);
+    this.render();
   }
 
-  static async #resetDefault(_ev, target) {
+  static async #movePrev() {
     if (!game.user?.isGM) return;
-    const id = target?.dataset?.actorId;
-    if (!id) return;
-    const actor = game.actors?.get(id);
-    if (!actor) return;
-    await actor.unsetFlag(NS, FLAG);
+    const pages = getCastPages();
+    const i = this._index;
+    if (i <= 0 || !pages[i]) return;
+    [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]];
+    await _writePages(pages);
+    this._index = i - 1;
+    this.render();
   }
-}
 
-function _subtitleFor(actor) {
-  const sys = actor.system ?? {};
-  if (actor.type === 'major-character') {
-    const archetype = sys.bio?.archetype;
-    if (archetype) {
-      return game.i18n.localize(`GOODSOCIETY.major.archetype.${archetype}`);
-    }
-    return '';
+  static async #moveNext() {
+    if (!game.user?.isGM) return;
+    const pages = getCastPages();
+    const i = this._index;
+    if (i >= pages.length - 1 || !pages[i]) return;
+    [pages[i + 1], pages[i]] = [pages[i], pages[i + 1]];
+    await _writePages(pages);
+    this._index = i + 1;
+    this.render();
   }
-  if (actor.type === 'connection') {
-    return (sys.bio?.relationshipLabel ?? '').trim();
-  }
-  if (actor.type === 'npc') {
-    return (sys.bio?.role ?? '').trim();
-  }
-  return '';
-}
 
-/**
- * Register a hook that refreshes any open Cast app when something
- * cast-relevant changes on an actor: the flag itself, the active
- * persona, portrait/token image, or display name.
- */
-export function registerCastHooks() {
-  Hooks.on('updateActor', (actor, diff) => {
-    if (!_viewerInstance?.rendered && !_managerInstance?.rendered) return;
-    const touched =
-      foundry.utils.hasProperty(diff, `flags.${NS}.${FLAG}`)
-      || foundry.utils.hasProperty(diff, `flags.${NS}.-=${FLAG}`)
-      || 'name' in diff
-      || foundry.utils.hasProperty(diff, 'system.activePersonaId')
-      || foundry.utils.hasProperty(diff, 'prototypeToken.texture.src')
-      || foundry.utils.hasProperty(diff, 'img')
-      || foundry.utils.hasProperty(diff, 'system.bio')
-      || foundry.utils.hasProperty(diff, 'system.personas');
-    if (touched) refreshCastApps();
-  });
-  Hooks.on('createActor', refreshCastApps);
-  Hooks.on('deleteActor', refreshCastApps);
+  /**
+   * Remove the current page. Confirms first — the page is a piece of work
+   * the GM made elsewhere, and there is no undo on a world setting.
+   * The uploaded file itself is left alone; only the reference is dropped.
+   */
+  static async #removePage() {
+    if (!game.user?.isGM) return;
+    const pages = getCastPages();
+    const page = pages[this._index];
+    if (!page) return;
+
+    const DialogV2 = foundry.applications.api.DialogV2;
+    const ok = await DialogV2.confirm({
+      window: { title: game.i18n.localize('GOODSOCIETY.castOfCharacters.removeTitle') },
+      content: `<p>${game.i18n.format('GOODSOCIETY.castOfCharacters.removeConfirm', {
+        n: this._index + 1,
+      })}</p>`,
+      rejectClose: false,
+    });
+    if (!ok) return;
+
+    pages.splice(this._index, 1);
+    await _writePages(pages);
+    if (this._index > pages.length - 1) this._index = Math.max(0, pages.length - 1);
+    this.render();
+  }
+
+  /* ── Keyboard paging ────────────────────────────────────────────── */
+
+  /**
+   * Left / right arrows turn the page. Bound per render through an
+   * AbortController so repeated renders never stack listeners — the same
+   * pattern the letter composer uses.
+   */
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    this._keyController?.abort();
+    this._keyController = new AbortController();
+    this.element?.addEventListener('keydown', (ev) => {
+      if (ev.target?.closest?.('input, textarea, select')) return;
+      if (ev.key === 'ArrowLeft')  CastOfCharactersApp.#prevPage.call(this);
+      if (ev.key === 'ArrowRight') CastOfCharactersApp.#nextPage.call(this);
+    }, { signal: this._keyController.signal });
+  }
+
+  _onClose(options) {
+    this._keyController?.abort();
+    this._keyController = null;
+    super._onClose?.(options);
+  }
 }

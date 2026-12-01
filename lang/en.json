@@ -186,7 +186,10 @@
       "promoteTitle": "Promote to Connection?",
       "promoteConfirm": "Promote {name} to Connection? They'll gain a resolve track, impressions, and a theme. Bio, description, scene info, and personas are preserved.",
       "promoteSuccess": "{name} has been promoted to a Connection actor.",
-      "promoteFailed": "Failed to create the Connection actor. Please try again."
+      "promoteFailed": "Failed to create the Connection actor. Please try again.",
+      "notes": "Notes",
+      "editNotes": "Edit these notes",
+      "notesEmpty": "No notes yet. Use ✎ to add some — or keep the detail in the Cast of Characters book instead."
     },
     "family": {
       "eyebrow": "Family",
@@ -999,10 +1002,6 @@
         "name": "Novel Title",
         "hint": "The title of your collaboratively-written novel (per the rulebook's end-of-game ritual, p.115). Defaults to the world title until you set this."
       },
-      "novelReaderEnabled": {
-        "name": "Show the Novel Reader",
-        "hint": "Enables the dedicated reader app for browsing letters, monologues, session logs, and cycle reflections as one chronological archive."
-      },
       "autoCreateCycleDividers": {
         "name": "Auto-Create Cycle Reflections",
         "hint": "On the first transition into Upkeep each cycle, automatically create a \"Cycle N — Reflections\" journal entry summarizing the cycle's events."
@@ -1258,6 +1257,18 @@
       "maximize": "Expand window"
     },
     "cabinet": {
+      "rail": {
+        "dock": "Characters",
+        "dashboard": "Dashboard",
+        "chapterBook": "Chapters",
+        "rumourBoard": "Rumours",
+        "inbox": "Letters",
+        "monologue": "Monologue",
+        "calendar": "Timeline",
+        "cast": "Cast",
+        "gmTools": "GM Tools",
+        "more": "More"
+      },
       "title": "The Cabinet",
       "subtitle": "open and close everything you have on the board",
       "toggleHint": "Open the Cabinet",
@@ -1278,17 +1289,13 @@
         "cycleHud": "Cycle Phase HUD",
         "desireReminder": "Desire Reminder",
         "sessionLog": "Session Log",
-        "novelReader": "The Novel Reader",
         "npcOrganizer": "NPC Organizer",
         "bulkPermissions": "Bulk Permissions Panel",
-        "sessionLogOpen": "Session Log preview",
         "conditions": "Manage Reputation Conditions",
         "resetCampaign": "Reset Campaign…",
         "storyBeats": "Story Beats…",
-        "sessionNotes": "Session Notes…",
         "sessionGreeting": "Session Greeting (compose)…",
         "greetingReopen": "Reopen welcome greeting",
-        "sessionRecaps": "Session Recaps",
         "eventCommandCenter": "Random Event Command Center",
         "calendar": "Event Timeline",
         "letterComposer": "Letter Composer",
@@ -1298,14 +1305,14 @@
         "novelPhase": "Novel phase reminder",
         "rumourBoard": "Rumour Board",
         "cast": "Cast of Characters",
-        "castManage": "Manage Cast of Characters…",
         "gmTools": "GM Tools…",
         "sequencer": "Sequencer",
         "tokenMold": "Token Mold",
         "diceTray": "Dice Tray",
         "playersList": "Players list",
         "sidebar": "Sidebar",
-        "hotbar": "Hotbar"
+        "hotbar": "Hotbar",
+        "chapterBook": "The Chapter Book"
       }
     },
     "pause": {
@@ -1999,26 +2006,80 @@
       "discardBody": "You have unsaved changes. Discard the current letter?",
       "unknownRecipient": "unknown recipient",
       "greetings": {
-        "dear":      { "label": "Dear",       "template": "Dear {name}," },
-        "my-dear":   { "label": "My dear",    "template": "My dear {name}," },
-        "dearest":   { "label": "Dearest",    "template": "Dearest {name}," },
-        "my-dearest":{ "label": "My dearest", "template": "My dearest {name}," },
-        "esteemed":  { "label": "Esteemed",   "template": "Esteemed {name}," },
-        "to":        { "label": "To",         "template": "To {name}," },
-        "beloved":   { "label": "Beloved",    "template": "Beloved {name}," },
-        "honoured":  { "label": "Honoured",   "template": "Honoured {name}," },
-        "none":      { "label": "(no greeting)", "template": "" }
+        "dear": {
+          "label": "Dear",
+          "template": "Dear {name},"
+        },
+        "my-dear": {
+          "label": "My dear",
+          "template": "My dear {name},"
+        },
+        "dearest": {
+          "label": "Dearest",
+          "template": "Dearest {name},"
+        },
+        "my-dearest": {
+          "label": "My dearest",
+          "template": "My dearest {name},"
+        },
+        "esteemed": {
+          "label": "Esteemed",
+          "template": "Esteemed {name},"
+        },
+        "to": {
+          "label": "To",
+          "template": "To {name},"
+        },
+        "beloved": {
+          "label": "Beloved",
+          "template": "Beloved {name},"
+        },
+        "honoured": {
+          "label": "Honoured",
+          "template": "Honoured {name},"
+        },
+        "none": {
+          "label": "(no greeting)",
+          "template": ""
+        }
       },
       "closings": {
-        "faithfully":     { "label": "Yours faithfully",   "template": "Yours faithfully," },
-        "sincerely":      { "label": "Yours sincerely",    "template": "Yours sincerely," },
-        "ever":           { "label": "Yours ever",         "template": "Yours ever," },
-        "affectionately": { "label": "Affectionately",     "template": "Affectionately yours," },
-        "devoted":        { "label": "Your devoted",       "template": "Your devoted," },
-        "remain":         { "label": "I remain yours",     "template": "I remain, yours," },
-        "regard":         { "label": "With deepest regard","template": "With deepest regard," },
-        "servant":        { "label": "Your humble servant","template": "Your humble servant," },
-        "none":           { "label": "(no closing)",       "template": "" }
+        "faithfully": {
+          "label": "Yours faithfully",
+          "template": "Yours faithfully,"
+        },
+        "sincerely": {
+          "label": "Yours sincerely",
+          "template": "Yours sincerely,"
+        },
+        "ever": {
+          "label": "Yours ever",
+          "template": "Yours ever,"
+        },
+        "affectionately": {
+          "label": "Affectionately",
+          "template": "Affectionately yours,"
+        },
+        "devoted": {
+          "label": "Your devoted",
+          "template": "Your devoted,"
+        },
+        "remain": {
+          "label": "I remain yours",
+          "template": "I remain, yours,"
+        },
+        "regard": {
+          "label": "With deepest regard",
+          "template": "With deepest regard,"
+        },
+        "servant": {
+          "label": "Your humble servant",
+          "template": "Your humble servant,"
+        },
+        "none": {
+          "label": "(no closing)",
+          "template": ""
+        }
       }
     },
     "rumourWizard": {
@@ -2136,15 +2197,11 @@
       "title": "GM Tools",
       "sceneControlTitle": "GM Tools (events, cast, organizer, permissions, logs)",
       "events": "Random Event Command Center",
-      "castManage": "Manage the Cast of Characters",
       "organizer": "NPC Organizer",
       "permissions": "Bulk Permissions",
-      "sessionLog": "Session Log",
       "splash": "Return to the splash",
       "startSession": "Start Session {n}",
       "endSession": "End Session {n}",
-      "sessionDebriefs": "Session Debriefs…",
-      "sessionRecaps": "Session Recaps…",
       "playerPreview": "View as a player…"
     },
     "playerPreview": {
@@ -2222,36 +2279,26 @@
     },
     "castOfCharacters": {
       "windowTitle": "Cast of Characters",
-      "viewTitle": "Cast of Characters",
-      "manageTitle": "Manage the Cast",
-      "eyebrow": "Who's on the stage",
-      "viewHint": "The characters you've met so far. Click a face to open their page.",
-      "manageHint": "Toggle who the players can see here. Majors default to shown; Connections and NPCs default to hidden until you add them.",
       "sceneControlTitle": "Open the Cast of Characters",
-      "group": {
-        "majors": "Major characters",
-        "connections": "Connections",
-        "npcs": "The ambient cast"
-      },
-      "emptyView": "The cast is empty for now. Your GM will add people as you meet them.",
-      "emptyManage": "There are no actors yet. Create some Majors, Connections, or NPCs to populate the cast.",
-      "emptyGroup": "No one here yet.",
-      "openSheet": "Open page",
-      "cannotOpen": "You don't have permission to open this character's page.",
-      "gmOnly": "Only the GM can manage the cast.",
-      "asPersona": "(as {name})",
-      "on": "On",
-      "off": "Off",
-      "toggleOn": "Add to the players' cast",
-      "toggleOff": "Hide from the players' cast",
-      "resetDefault": "default",
-      "resetDefaultTitle": "Clear the override — fall back to this type's default (Majors on, others off).",
-      "pin": {
-        "onLabel": "In cast",
-        "offLabel": "Add to cast",
-        "onTitle": "Already in the players' Cast of Characters — click to remove.",
-        "offTitle": "Add to the players' Cast of Characters."
-      }
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageAlt": "Cast page",
+      "pageOf": "Page",
+      "railLabel": "Jump to a page",
+      "addPage": "Add a page",
+      "addFirstPage": "Add the first page",
+      "caption": "Caption…",
+      "captionTitle": "Caption this page",
+      "captionHint": "An optional line shown beneath the page. Leave it empty for no caption.",
+      "captionPlaceholder": "e.g. The Willowood twins",
+      "captionConfirm": "Save caption",
+      "moveEarlier": "Move this page earlier",
+      "moveLater": "Move this page later",
+      "removePage": "Remove page",
+      "removeTitle": "Remove this page",
+      "removeConfirm": "Remove page {n} from the cast book? The image file itself is kept — only the page is removed.",
+      "emptyGM": "The book is empty. Add a page to begin — upload the character art you have made and it appears here for everyone.",
+      "emptyPlayer": "The cast book is empty for now. Your GM will add pages as you meet people."
     },
     "eventCommandCenter": {
       "windowTitle": "Random Event Command Center",
@@ -2280,7 +2327,55 @@
       "totalEvents": "Total events authored",
       "gmOnly": "Only the GM can open the Event Command Center."
     },
-    "gmPill": "GM"
+    "gmPill": "GM",
+    "idcard": {
+      "fullBodyHint": "Choose or upload full-body artwork",
+      "fullBodyClear": "Remove the full-body artwork",
+      "portraitHint": "Choose or upload a portrait — this also becomes the token image",
+      "honorific": "Honorific",
+      "name": "Name",
+      "epithet": "Epithet",
+      "persona": "Persona",
+      "trueIdentity": "True identity",
+      "pronouns": "Pronouns",
+      "family": "Family",
+      "appearance": "Appearance",
+      "heartsDesire": "Heart's Desire",
+      "toMechanics": "Reputation & tokens",
+      "backToCard": "Back to the card",
+      "mechanics": "Reputation, tokens & conflicts",
+      "toDetails": "Description & impressions",
+      "details": "Description, impressions & scene"
+    },
+    "chapters": {
+      "windowTitle": "The Chapter Book",
+      "sceneControlTitle": "Open the Chapter Book",
+      "chapterWord": "Chapter",
+      "untitled": "Chapter {n}",
+      "prev": "Previous chapter",
+      "next": "Next chapter",
+      "railLabel": "Jump to a chapter",
+      "add": "Add a chapter",
+      "addFirst": "Write the first chapter",
+      "edit": "Edit",
+      "remove": "Remove chapter",
+      "moveEarlier": "Move this chapter earlier",
+      "moveLater": "Move this chapter later",
+      "addWindow": "Add a chapter",
+      "editWindow": "Edit this chapter",
+      "removeWindow": "Remove this chapter",
+      "removeConfirm": "Remove “{name}”? The text is not recoverable once removed.",
+      "save": "Save chapter",
+      "titleLabel": "Chapter title",
+      "titlePlaceholder": "e.g. The Van Opaland Ball",
+      "bodyLabel": "Recap",
+      "bodyPlaceholder": "Paste the chapter recap here. Leave a blank line between paragraphs.",
+      "emptyBody": "This chapter has no text yet.",
+      "emptyGM": "No chapters yet. Write or paste your first recap — it appears for every player as soon as you save it.",
+      "emptyPlayer": "No chapters yet. Your GM will add recaps as the story goes on.",
+      "imported": "Imported {n} chapter(s) from the old Session Recaps.",
+      "importedTitle": "Session {n}"
+    }
   },
   "TYPES": {
     "Actor": {

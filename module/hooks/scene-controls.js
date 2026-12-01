@@ -16,7 +16,7 @@ import { openDashboard } from '../apps/public-info-dashboard.js';
 import { openEventTimeline } from '../apps/event-timeline.js';
 import { openLetterComposer } from '../apps/letter-composer.js';
 import { openRumourBoard } from '../apps/rumour-board.js';
-import { openNovelReader } from '../apps/novel-reader.js';
+import { openChapterBook } from '../apps/chapter-book.js';
 import { openCastOfCharacters } from '../apps/cast-of-characters.js';
 import { openGmToolsPopover, findGmToolsAnchor } from '../apps/gm-tools-popover.js';
 import { showsGmUi } from '../helpers/player-preview.js';
@@ -147,12 +147,12 @@ export function register() {
     };
 
     // Post-MVP §13.3 — Novel Reader entry point. Visible to all.
-    const novelReaderTool = {
-      name: 'gs-novel-reader',
+    const chapterBookTool = {
+      name: 'gs-chapter-book',
       title: 'GOODSOCIETY.novel.sceneControlTitle',
       icon: 'fa-solid fa-book-open',
       button: true,
-      onChange: () => openNovelReader(),
+      onChange: () => openChapterBook(),
       visible: true,
     };
 
@@ -170,13 +170,13 @@ export function register() {
 
     // tools may be an array (older v13) or an object (v13.346+).
     if (Array.isArray(target.tools)) {
-      target.tools.push(dashboardTool, calendarTool, letterTool, rumourTool, novelReaderTool, castTool, gmToolsTool);
+      target.tools.push(dashboardTool, calendarTool, letterTool, rumourTool, chapterBookTool, castTool, gmToolsTool);
     } else {
       target.tools['gs-dashboard']    = dashboardTool;
       target.tools['gs-calendar']     = calendarTool;
       target.tools['gs-letter']       = letterTool;
       target.tools['gs-rumours']      = rumourTool;
-      target.tools['gs-novel-reader'] = novelReaderTool;
+      target.tools['gs-chapter-book'] = chapterBookTool;
       target.tools['gs-cast']         = castTool;
       target.tools['gs-gm-tools']     = gmToolsTool;
     }
