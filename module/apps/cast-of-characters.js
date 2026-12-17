@@ -32,7 +32,7 @@
  */
 
 import { profilePic, profileName } from '../helpers/profile-pic.js';
-import { viewerOwns, showsGmUi } from '../helpers/player-preview.js';
+import { showsGmUi } from '../helpers/player-preview.js';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -192,14 +192,15 @@ export class CastOfCharactersApp extends HandlebarsApplicationMixin(ApplicationV
 
     const excluded = _excludedSet();
     const isGM = showsGmUi();
-    // Players only see cards for actors they can observe — testUserPermission
-    // via viewerOwns lets us respect per-actor ownership overrides and the
-    // player-preview wrapper in one call.
-    const visibleActors = (game.actors?.filter(a => {
-      if (!CAST_TYPES.includes(a.type)) return false;
-      if (isGM) return true;
-      return viewerOwns(a, 'OBSERVER');
-    }) ?? []);
+    // The cast is a public "who's in the story" roster — every Major,
+    // Connection and NPC appears for every viewer. Hiding a character from
+    // players is done through the GM's Manage toggle (the castExcludeIds
+    // list), NOT through Foundry per-actor ownership. An NPC the GM creates
+    // without granting Observer should still show up in the cast — that's
+    // the whole point of the surface.
+    const visibleActors = (game.actors?.filter(
+      a => CAST_TYPES.includes(a.type),
+    ) ?? []);
 
     // Group by type so the grid can label each section.
     const byType = { 'major-character': [], connection: [], npc: [] };
