@@ -439,17 +439,53 @@
 
 /* ── Footer ────────────────────────────────────────────────────────── */
 
-/* Only the mechanics link lives here now, so it sits to the right on its
- * own rather than balancing a signature on the left. */
+/* Footer holds the live tokens strip on the left and the mechanics link on
+ * the right — the tokens landed here when `/sheet → tokens` became a
+ * second-click away from play. The resolve/MT/monologue controls reuse the
+ * mechanics-spread classes so a pip spent here lights up there too. */
 .gs-idcard__foot {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 16px;
-  padding: 14px 26px 18px;
+  padding: 10px 26px 12px;
   border-top: 0.5px solid var(--gs-hairlines);
   background: color-mix(in srgb, var(--gs-muted-accent) 55%, transparent);
+}
+
+.gs-idcard__tokens {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.gs-idcard__tokens-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gs-idcard__tokens-label {
+  font-family: var(--gs-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gs-ink) 60%, var(--gs-paper));
+}
+
+.gs-idcard__tokens-pips {
+  display: inline-flex;
+  gap: 4px;
+}
+
+/* The monologue dot renders as a clickable circle when the cycle's token
+ * is still available, matching the "take monologue ↗" affordance from the
+ * mechanics spread without the extra copy. */
+.gs-idcard__tokens-monologue-btn {
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }
 
 .gs-idcard__to-mechanics {

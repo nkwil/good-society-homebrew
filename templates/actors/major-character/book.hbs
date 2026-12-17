@@ -249,8 +249,54 @@
           </div>
         </div>
 
-        {{!-- Footer — the one way through to the mechanics face. --}}
+        {{!-- Footer — compact tokens strip + mechanics link.
+             Natalie flagged mid-play that bouncing to the mechanics spread
+             just to spend a resolve pip was breaking the rhythm, so the
+             three live tokens (resolve pips, MT, monologue dot) live here
+             too and stay one click away from the card view. The handlers
+             (toggleResolvePip / toggleMt / takeMonologue) are the same as
+             on the mechanics spread — both surfaces write to the same
+             actor fields, so a pip spent here lights up there too. --}}
         <footer class="gs-idcard__foot">
+          <div class="gs-idcard__tokens" aria-label="{{localize 'GOODSOCIETY.dossier.tokens'}}">
+
+            <div class="gs-idcard__tokens-cell" title="{{localize 'GOODSOCIETY.strip.resolve'}}">
+              <span class="gs-idcard__tokens-label">{{localize "GOODSOCIETY.strip.resolve"}}</span>
+              <div class="gs-idcard__tokens-pips">
+                {{#each resolvePips}}
+                  <button type="button"
+                          class="dossier-resolve-pip {{#if filled}}is-filled{{/if}}"
+                          data-action="toggleResolvePip"
+                          data-pip="{{index}}"
+                          title="{{label}}"></button>
+                {{/each}}
+              </div>
+            </div>
+
+            <div class="gs-idcard__tokens-cell" title="{{localize 'GOODSOCIETY.strip.mtTitle'}}">
+              <span class="gs-idcard__tokens-label">{{localize "GOODSOCIETY.dossier.monologueToken"}}</span>
+              <button type="button"
+                      class="dossier-mt {{#if system.tokens.major}}is-on{{/if}}"
+                      data-action="toggleMt"
+                      title="{{localize 'GOODSOCIETY.strip.mtTitle'}}">MT</button>
+            </div>
+
+            <div class="gs-idcard__tokens-cell"
+                 title="{{#if system.tokens.monologuedThisCycle}}{{localize 'GOODSOCIETY.strip.monologueSpent'}}{{else}}{{localize 'GOODSOCIETY.strip.monologueAvailable'}}{{/if}}">
+              <span class="gs-idcard__tokens-label">{{localize "GOODSOCIETY.dossier.monologue"}}</span>
+              {{#if system.tokens.monologuedThisCycle}}
+                <span class="dossier-monologue-dot"></span>
+              {{else}}
+                <button type="button"
+                        class="dossier-monologue-dot is-available gs-idcard__tokens-monologue-btn"
+                        data-action="takeMonologue"
+                        title="{{localize 'GOODSOCIETY.dossier.takeMonologue'}}"
+                        aria-label="{{localize 'GOODSOCIETY.dossier.takeMonologue'}}"></button>
+              {{/if}}
+            </div>
+
+          </div>
+
           {{!-- Dedicated toggle rather than `showSpread`: the alt-spread
                system hides this whole PART and renders spreads from
                `dossierExtras` instead, so a mechanics spread living here
