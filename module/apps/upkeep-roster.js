@@ -11,8 +11,8 @@
  */
 
 import { openWizardActorIds, openUpkeepWizard } from './upkeep-wizard.js';
-import { postSystemCard } from '../helpers/chat-cards.js';
 import { profilePic } from '../helpers/profile-pic.js';
+import { advanceCyclePhase } from '../helpers/cycle-advance.js';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ApplicationV2 }              = foundry.applications.api;
@@ -157,31 +157,20 @@ export class UpkeepRoster extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!confirmed) return;
     }
 
-    const cycleNum = _getSetting('cycleNumber', 1);
-    const nextNum  = cycleNum + 1;
-
-    try {
-      // Clear upkeepCompletedAt flags so they're fresh for the next cycle
-      const majors = game.actors?.filter(a => a.type === 'major-character') ?? [];
-      for (const actor of majors) {
-        await actor.unsetFlag('good-society-homebrew', 'upkeepCompletedAt');
-      }
-
-      await game.settings.set('good-society-homebrew', 'cycleNumber', nextNum);
-      await game.settings.set('good-society-homebrew', 'cyclePhase', 'pre-cycle');
-
-      await postSystemCard({
-        content: game.i18n.format('GOODSOCIETY.upkeepRoster.cycleAdvanceCard', {
-          n: cycleNum, next: nextNum,
-        }),
-        context: `cycle ${cycleNum}`,
-      });
-    } catch (err) {
-      console.error('GS | cycle advance failed:', err);
-      ui.notifications?.error('Cycle advance failed — see console.');
-    }
-
-    await this.close();
+    // Delegate to the canonical cycle-advance helper so cyclePosition,
+    // cyclePhase, cycleNumber, flag clearing (upkeepCompletedAt +
+    // reputationPhaseCompletedAt), autoRefreshOnUpkeep monologue reset, and
+    // the goodSociety.cyclePhaseChanged hook all fire. Manually writing just
+    // cyclePhase + cycleNumber (the pre-fix code path) left cyclePosition
+    // desynced, skipped the per-phase flag clears, and never emitted the
+    // phase-changed hook — so e.g. the Epistolary auto-close logic wouldn't
+    // see the transition. advanceCyclePhase has its own confirm dialog;
+    // snapshot the cycle number so we only close the roster when the advance
+    // actually happened (the user may cancel the inner confirm).
+    const before = _getSetting('cycleNumber', 1);
+    await advanceCyclePhase();
+    const after  = _getSetting('cycleNumber', 1);
+    if (after !== before) await this.close();
   }
 
   /** @override */

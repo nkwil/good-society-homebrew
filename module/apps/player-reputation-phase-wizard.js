@@ -309,13 +309,14 @@ export class PlayerReputationPhaseWizard extends HandlebarsApplicationMixin(Appl
     const pickerId = `gs-condition-picker-${actor.id}-${polarity}`;
     new ConditionPicker(actor, polarity, sourceTags).render({ force: true });
 
+    // ApplicationV2 fires `closeConditionPicker`, not the legacy v1
+    // `closeApplication` — the old listener never ran AND leaked per click.
     const wizard = this;
-    const listenerId = Hooks.on('closeApplication', (app) => {
-      if (app.id === pickerId) {
-        Hooks.off('closeApplication', listenerId);
-        wizard._conditionsTriggered++;
-        wizard.render();
-      }
+    const listenerId = Hooks.on('closeConditionPicker', (app) => {
+      if (app.id !== pickerId) return;
+      Hooks.off('closeConditionPicker', listenerId);
+      wizard._conditionsTriggered++;
+      wizard.render();
     });
   }
 

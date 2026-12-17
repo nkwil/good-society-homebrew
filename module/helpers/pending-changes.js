@@ -142,11 +142,17 @@ export async function syncPendingChangeName(actor, tagId, newTagName) {
 
 /**
  * Clear all pending reputation changes on a Major actor.
- * Called by the Upkeep Wizard step 5 after the player acknowledges the review,
- * and by the Reputation Phase Wizard on completion.
+ * Called by the Upkeep Wizard's _completeUpkeep after the player acknowledges
+ * the review, and by the Reputation Phase Wizard on completion.
+ *
+ * Unlike `appendPendingChange` this is NOT called from a multi-client hook —
+ * it's a single user action from one client — so no GM-single-writer guard.
+ * The guard would silently drop the clear on player clients and strand their
+ * pending-changes indefinitely. The owner check keeps non-owners from clearing
+ * someone else's log.
  */
 export async function clearPendingChanges(actor) {
-  if (!game.user?.isGM) return;
   if (actor.type !== 'major-character') return;
+  if (!actor.isOwner) return;
   await actor.update({ 'system.reputation.pendingChanges': [] });
 }

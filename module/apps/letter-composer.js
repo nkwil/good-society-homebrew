@@ -676,9 +676,14 @@ export class LetterComposer extends HandlebarsApplicationMixin(ApplicationV2) {
     const currentBody = this._state.body?.trim() || '';
 
     if (currentBody && currentBody !== savedBody) {
+      // rejectClose: false so Esc / X on the dialog resolves as null (treated
+      // as "don't discard") instead of throwing. Without this the Cancel
+      // button raises an unhandled rejection in the console whenever the user
+      // dismisses the confirm with a key instead of a click.
       const confirmed = await DialogV2.confirm({
         window: { title: game.i18n.localize('GOODSOCIETY.letterComposer.discardTitle') },
         content: `<p>${game.i18n.localize('GOODSOCIETY.letterComposer.discardBody')}</p>`,
+        rejectClose: false,
       });
       if (!confirmed) return;
     }

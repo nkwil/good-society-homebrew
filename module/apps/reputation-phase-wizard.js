@@ -373,13 +373,15 @@ export class ReputationPhaseWizard extends HandlebarsApplicationMixin(Applicatio
     const pickerId = `gs-condition-picker-${actorId}-${polarity}`;
     new ConditionPicker(actor, polarity, sourceTags).render({ force: true });
 
-    // Re-render wizard when picker closes so status badges update
+    // Re-render wizard when picker closes so status badges update. The
+    // ApplicationV2 close hook is `closeConditionPicker`, NOT the legacy v1
+    // `closeApplication` (which never fires for V2 apps — the old listener
+    // leaked forever). Match by instance id so we only react to THIS picker.
     const wizard = this;
-    const listenerId = Hooks.on('closeApplication', (app) => {
-      if (app.id === pickerId) {
-        Hooks.off('closeApplication', listenerId);
-        wizard.render();
-      }
+    const listenerId = Hooks.on('closeConditionPicker', (app) => {
+      if (app.id !== pickerId) return;
+      Hooks.off('closeConditionPicker', listenerId);
+      wizard.render();
     });
   }
 

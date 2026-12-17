@@ -438,10 +438,15 @@ export class UpkeepWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   async _completeUpkeep() {
     const actor = this._actor;
 
-    // Save notes if updated
-    if (this._notesUpdated && this._notesText.trim()) {
+    // Save notes if the player touched the textarea during this wizard run.
+    // If they intentionally cleared the field we must write an empty value so
+    // the clear sticks — the earlier `&& trim()` guard swallowed the clear and
+    // left the stale notes on the actor.
+    if (this._notesUpdated) {
+      const text = this._notesText.trim();
+      const value = text ? `<p>${text}</p>` : '';
       try {
-        await actor.update({ 'system.notesObjectives': `<p>${this._notesText}</p>` });
+        await actor.update({ 'system.notesObjectives': value });
       } catch (err) { console.warn('GS | notes save failed:', err); }
     }
 
