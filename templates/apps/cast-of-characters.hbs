@@ -1,78 +1,103 @@
-{{!-- Cast of Characters — a book of uploaded pages.
+{{!-- Cast of Characters — a grid of actor-driven cards.
 
-     Single root element per the §16 PART rule. `tabindex="-1"` lets the
-     root take focus so the arrow-key paging bound in _onRender receives
-     keydown once the reader clicks anywhere in the window. --}}
-<section class="gs-cast-book__wrap" tabindex="-1">
+     Single root per the §16 PART rule. Each card renders on the dark-plum
+     "dating sim ID card" chrome from the Figma reference (GS Items file):
+     a portrait panel with gilt border + sparkles, a nameplate with
+     honorific / name / italic subtitle underneath. --}}
+<section class="gs-cast__wrap">
 
-  {{#if hasPages}}
-
-    <div class="gs-cast-book__stage">
-      <button type="button"
-              class="gs-cast-book__turn gs-cast-book__turn--prev"
-              data-action="prevPage"
-              {{#unless canPrev}}disabled{{/unless}}
-              aria-label="{{localize 'GOODSOCIETY.castOfCharacters.prev'}}">‹</button>
-
-      <figure class="gs-cast-book__page">
-        <img class="gs-cast-book__img"
-             src="{{current.img}}"
-             alt="{{#if current.label}}{{current.label}}{{else}}{{localize 'GOODSOCIETY.castOfCharacters.pageAlt'}}{{/if}}" />
-        {{#if current.label}}
-          <figcaption class="gs-cast-book__caption">{{current.label}}</figcaption>
+  {{!-- GM toolbar: Manage toggle + hidden-count hint ------------------- --}}
+  {{#if isGM}}
+    <header class="gs-cast__toolbar">
+      <div class="gs-cast__toolbar-left">
+        <button type="button"
+                class="gs-btn gs-btn--outline gs-btn--sm"
+                data-action="toggleManage">
+          {{#if manageMode}}
+            {{localize "GOODSOCIETY.castOfCharacters.doneManaging"}}
+          {{else}}
+            {{localize "GOODSOCIETY.castOfCharacters.manageCast"}}
+          {{/if}}
+        </button>
+        {{#if (gt excludedCount 0)}}
+          <span class="gs-cast__toolbar-hint">
+            {{localize "GOODSOCIETY.castOfCharacters.hiddenCount" n=excludedCount}}
+          </span>
         {{/if}}
-      </figure>
-
-      <button type="button"
-              class="gs-cast-book__turn gs-cast-book__turn--next"
-              data-action="nextPage"
-              {{#unless canNext}}disabled{{/unless}}
-              aria-label="{{localize 'GOODSOCIETY.castOfCharacters.next'}}">›</button>
-    </div>
-
-    <footer class="gs-cast-book__footer">
-      <div class="gs-cast-book__counter">
-        {{localize "GOODSOCIETY.castOfCharacters.pageOf" }}
-        <strong>{{pageNumber}}</strong> / {{pageCount}}
       </div>
+    </header>
+  {{/if}}
 
-      {{#if isGM}}
-        <div class="gs-cast-book__gm">
-          <button type="button" class="gs-btn gs-btn--outline gs-btn--sm" data-action="addPage">
-            + {{localize "GOODSOCIETY.castOfCharacters.addPage"}}
-          </button>
-          <button type="button" class="gs-btn gs-btn--ghost gs-btn--sm" data-action="renamePage">
-            {{localize "GOODSOCIETY.castOfCharacters.caption"}}
-          </button>
-          <button type="button" class="gs-btn gs-btn--ghost gs-btn--sm" data-action="movePrev"
-                  {{#unless canPrev}}disabled{{/unless}}
-                  title="{{localize 'GOODSOCIETY.castOfCharacters.moveEarlier'}}">←</button>
-          <button type="button" class="gs-btn gs-btn--ghost gs-btn--sm" data-action="moveNext"
-                  {{#unless canNext}}disabled{{/unless}}
-                  title="{{localize 'GOODSOCIETY.castOfCharacters.moveLater'}}">→</button>
-          <button type="button" class="gs-btn gs-btn--danger-outline gs-btn--sm" data-action="removePage">
-            {{localize "GOODSOCIETY.castOfCharacters.removePage"}}
-          </button>
+  {{#if hasCards}}
+    {{#each groups}}
+      <section class="gs-cast__group">
+        <header class="gs-cast__group-header">
+          <span class="gs-cast__group-label">{{this.label}}</span>
+          <span class="gs-cast__group-rule"></span>
+        </header>
+
+        <div class="gs-cast__grid">
+          {{#each this.cards}}
+            <article class="gs-cast__card gs-themed {{#if isExcluded}}is-excluded{{/if}}"
+                     data-theme="{{themeId}}"
+                     data-actor-id="{{id}}"
+                     data-action="openActor"
+                     tabindex="0"
+                     role="button"
+                     aria-label="{{name}}">
+
+              {{!-- Gilt sparkles — decorative only. --}}
+              <span class="gs-cast__sparkle gs-cast__sparkle--tl" aria-hidden="true">✦</span>
+              <span class="gs-cast__sparkle gs-cast__sparkle--tr" aria-hidden="true">✦</span>
+              <span class="gs-cast__sparkle gs-cast__sparkle--bl" aria-hidden="true">✦</span>
+
+              {{!-- Portrait panel — mirrors the Figma "portrait bust" cell:
+                   a slim gilt-bordered rectangle on plum background. --}}
+              <div class="gs-cast__portrait-box">
+                {{#if portrait}}
+                  <img class="gs-cast__portrait" src="{{portrait}}" alt="" />
+                {{else}}
+                  <span class="gs-cast__portrait-fallback" aria-hidden="true">
+                    {{firstLetter name}}
+                  </span>
+                {{/if}}
+              </div>
+
+              {{!-- Nameplate — gilt-bordered dark block under the portrait. --}}
+              <div class="gs-cast__nameplate">
+                <div class="gs-cast__honorific">
+                  <span aria-hidden="true">✦</span>
+                  <span class="gs-cast__honorific-text">{{honorific}}</span>
+                  <span aria-hidden="true">✦</span>
+                </div>
+                <div class="gs-cast__name">{{name}}</div>
+                {{#if subtitle}}
+                  <div class="gs-cast__subtitle">{{subtitle}}</div>
+                {{/if}}
+              </div>
+
+              {{!-- GM manage control: toggle this actor's visibility.
+                   Rendered inside the card but stopped from bubbling into
+                   the sheet-open click through its own data-action. --}}
+              {{#if ../../manageMode}}
+                <button type="button"
+                        class="gs-cast__manage-btn {{#if isExcluded}}is-hidden{{/if}}"
+                        data-action="toggleExclude"
+                        title="{{#if isExcluded}}{{localize 'GOODSOCIETY.castOfCharacters.showActor'}}{{else}}{{localize 'GOODSOCIETY.castOfCharacters.hideActor'}}{{/if}}">
+                  {{#if isExcluded}}
+                    {{localize "GOODSOCIETY.castOfCharacters.showActor"}}
+                  {{else}}
+                    {{localize "GOODSOCIETY.castOfCharacters.hideActor"}}
+                  {{/if}}
+                </button>
+              {{/if}}
+            </article>
+          {{/each}}
         </div>
-      {{/if}}
-
-      {{!-- Thumbnail rail — jump straight to a page. --}}
-      <nav class="gs-cast-book__rail" aria-label="{{localize 'GOODSOCIETY.castOfCharacters.railLabel'}}">
-        {{#each pages}}
-          <button type="button"
-                  class="gs-cast-book__thumb {{#if this.isCurrent}}is-current{{/if}}"
-                  data-action="gotoPage"
-                  data-index="{{this.index}}"
-                  title="{{#if this.label}}{{this.label}}{{else}}{{add this.index 1}}{{/if}}">
-            <img src="{{this.img}}" alt="" />
-          </button>
-        {{/each}}
-      </nav>
-    </footer>
-
+      </section>
+    {{/each}}
   {{else}}
-
-    <div class="gs-empty-state gs-cast-book__empty">
+    <div class="gs-empty-state gs-cast__empty">
       <p class="gs-empty-state__body">
         {{#if isGM}}
           {{localize "GOODSOCIETY.castOfCharacters.emptyGM"}}
@@ -80,13 +105,7 @@
           {{localize "GOODSOCIETY.castOfCharacters.emptyPlayer"}}
         {{/if}}
       </p>
-      {{#if isGM}}
-        <button type="button" class="gs-btn gs-btn--outline" data-action="addPage">
-          + {{localize "GOODSOCIETY.castOfCharacters.addFirstPage"}}
-        </button>
-      {{/if}}
     </div>
-
   {{/if}}
 
 </section>

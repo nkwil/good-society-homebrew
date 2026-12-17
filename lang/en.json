@@ -2280,25 +2280,27 @@
     "castOfCharacters": {
       "windowTitle": "Cast of Characters",
       "sceneControlTitle": "Open the Cast of Characters",
-      "prev": "Previous page",
-      "next": "Next page",
-      "pageAlt": "Cast page",
-      "pageOf": "Page",
-      "railLabel": "Jump to a page",
-      "addPage": "Add a page",
-      "addFirstPage": "Add the first page",
-      "caption": "Caption…",
-      "captionTitle": "Caption this page",
-      "captionHint": "An optional line shown beneath the page. Leave it empty for no caption.",
-      "captionPlaceholder": "e.g. The Willowood twins",
-      "captionConfirm": "Save caption",
-      "moveEarlier": "Move this page earlier",
-      "moveLater": "Move this page later",
-      "removePage": "Remove page",
-      "removeTitle": "Remove this page",
-      "removeConfirm": "Remove page {n} from the cast book? The image file itself is kept — only the page is removed.",
-      "emptyGM": "The book is empty. Add a page to begin — upload the character art you have made and it appears here for everyone.",
-      "emptyPlayer": "The cast book is empty for now. Your GM will add pages as you meet people."
+      "manageCast": "Manage cast",
+      "doneManaging": "Done",
+      "hiddenCount": "{n} hidden",
+      "hideActor": "Hide",
+      "showActor": "Show",
+      "ofHouse": "of the House of {name}",
+      "honorific": {
+        "major": "Character",
+        "heir": "Heir of the House",
+        "newArrival": "New Arrival",
+        "foreign": "Foreign Visitor",
+        "connection": "Connection",
+        "npc": "Of the Town"
+      },
+      "group": {
+        "majors": "Main characters",
+        "connections": "Connections",
+        "npcs": "Of the town"
+      },
+      "emptyGM": "No characters yet. Open an NPC, Connection, or Major sheet and the cast fills in automatically.",
+      "emptyPlayer": "No characters yet. Your GM will introduce them as you meet them."
     },
     "eventCommandCenter": {
       "windowTitle": "Random Event Command Center",

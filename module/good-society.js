@@ -44,7 +44,7 @@ import { register as registerPlayerPreview } from './helpers/player-preview.js';
 import { openNovelPhasePopup } from './apps/novel-phase-popup.js';
 import { refreshEventCommandCenter } from './apps/event-command-center.js';
 import { openPregameChecklist, maybeAutoOpenPregameChecklist } from './apps/pregame-checklist.js';
-import { openCastOfCharacters, refreshCastApps } from './apps/cast-of-characters.js';
+import { openCastOfCharacters, refreshCastApps, registerCastHooks } from './apps/cast-of-characters.js';
 import {
   startSession, endSession, isSessionActive, registerSessionMechanismSocket,
 } from './helpers/session-mechanism.js';
@@ -102,16 +102,27 @@ const GS_COMPONENT_PARTIALS = {
 
 Hooks.once('init', async function () {
   // ── Settings ─────────────────────────────────────────────────────────────
-  // Cast of Characters — ordered list of uploaded page images.
-  // `config: false` because it is authored from the book itself, not from
-  // the settings panel. onChange re-renders the open book on every client,
-  // which is how players see a page the GM just added.
-  game.settings.register('good-society-homebrew', 'castPages', {
+  // Cast of Characters — actor-driven grid.
+  //
+  // `castExcludeIds` holds the actor ids the GM has hidden from the cast
+  // (world-scoped so the hidden set is shared across clients). The default
+  // view is "every Major, Connection, and NPC in the world"; exclusion is
+  // opt-in so a GM gets a usable cast without any upfront bookkeeping. The
+  // older `castPages` setting (uploaded-image book) is retained as a dead
+  // key for one release so an in-progress world doesn't throw on load —
+  // nothing reads it anymore and it can be removed in the next bump.
+  game.settings.register('good-society-homebrew', 'castExcludeIds', {
     scope: 'world',
     config: false,
     type: Array,
     default: [],
     onChange: () => { try { refreshCastApps(); } catch {} },
+  });
+  game.settings.register('good-society-homebrew', 'castPages', {
+    scope: 'world',
+    config: false,
+    type: Array,
+    default: [],
   });
 
   game.settings.register('good-society-homebrew', 'activeSpeakerActorId', {
@@ -1121,6 +1132,7 @@ safeRegister('cycleMinimize',    registerCycleMinimize);
 safeRegister('storyBeatEvents',  registerStoryBeatEvents);
 safeRegister('windowControls',   registerWindowControls);
 safeRegister('audioDefaults',    registerAudioDefaults);
+safeRegister('cast',             registerCastHooks);
 // Monologue + Story Beat sockets bind at ready time, after game.socket exists.
 Hooks.once('ready', () => safeRegister('monologueSocket', registerMonologueSocket));
 Hooks.once('ready', () => safeRegister('storyBeatSocket', registerStoryBeatSocket));

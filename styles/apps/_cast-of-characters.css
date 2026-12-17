@@ -1,176 +1,268 @@
-/* Cast of Characters — book of uploaded pages.
+/* Cast of Characters — actor-driven card grid, dating-sim ID card chrome.
  *
- * Replaces the earlier actor-grid stylesheet. The GM uploads artwork; this
- * surface's only job is to present one page at a time, large and legible,
- * with the chrome staying quiet around it.
+ * Styled to match the "GS Items" Figma reference (Character ID Card v2 +
+ * Portrait Card components): dark plum surface, gilt hairline borders with
+ * rounded corners, blush-pink small-caps honorific, large Fraunces name on
+ * a slim nameplate, gilt sparkles in the corners.
  *
- * House-styled throughout: the book is a facilitator/table surface, not
- * bound to any one character, so no theme cascade applies (§12.2).
+ * The outer window chrome stays house-styled (this is a facilitator surface),
+ * but each card is `.gs-themed` so the actor's own theme can swing the brand
+ * colour and persona accents. House-theme fallbacks live below.
  *
- * Antique-but-clean: hairlines not borders, no shadow or blur (rule 7),
- * generous padding, display type reserved for the caption.
+ * Antique-but-clean (§12.1): hairlines over borders, no shadow blur on the
+ * card body itself, letterpress-precise type, generous padding.
  */
 
-.gs-cast-book__wrap {
+.gs-cast__wrap {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  gap: 14px;
-  padding: 4px;
-  outline: none;                 /* root is focusable for arrow-key paging */
+  gap: 18px;
+  padding: 10px 4px 4px;
 }
 
-/* ── Stage ─────────────────────────────────────────────────────────── */
+/* ── GM toolbar ─────────────────────────────────────────────────────── */
 
-.gs-cast-book__stage {
-  flex: 1;
-  min-height: 0;                 /* lets the image shrink inside flex */
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: center;
-  gap: 8px;
-}
-
-.gs-cast-book__page {
-  margin: 0;
-  height: 100%;
-  min-height: 0;
+.gs-cast__toolbar {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
+  flex: none;
+}
+
+.gs-cast__toolbar-left {
+  display: flex;
+  align-items: center;
   gap: 12px;
 }
 
-/* `contain` so a portrait graphic and a landscape one both fit whole —
- * the GM's artwork is the content here and must never be cropped. */
-.gs-cast-book__img {
-  max-width: 100%;
-  max-height: 100%;
-  min-height: 0;
-  object-fit: contain;
-  border: 0.5px solid var(--gs-hairlines);
-  border-radius: 4px;
-  background: var(--gs-paper-warm);
+.gs-cast__toolbar-hint {
+  font-family: var(--gs-ui);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gs-ink) 58%, var(--gs-paper));
 }
 
-.gs-cast-book__caption {
-  font-family: var(--gs-display);
-  font-style: italic;
-  font-size: 17px;
-  color: var(--gs-ink);
-  text-align: center;
+/* ── Group section + divider ────────────────────────────────────────── */
+
+.gs-cast__group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gs-cast__group-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 6px;
+}
+
+.gs-cast__group-label {
+  font-family: var(--gs-ui);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gs-accent-pink, #e8a4b8);
   flex: none;
 }
 
-/* ── Page-turn arrows ──────────────────────────────────────────────── */
-
-.gs-cast-book__turn {
-  height: 72px;
-  width: 100%;
-  background: transparent;
-  border: 0.5px solid var(--gs-hairlines);
-  border-radius: 6px;
-  color: var(--gs-brand);
-  font-family: var(--gs-display);
-  font-size: 30px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+.gs-cast__group-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--gs-brand) 55%, transparent),
+    transparent 90%
+  );
 }
 
-.gs-cast-book__turn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--gs-metallic) 16%, transparent);
-  border-color: var(--gs-brand);
+/* ── Grid ───────────────────────────────────────────────────────────── */
+
+.gs-cast__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+  padding: 0 4px;
 }
 
-.gs-cast-book__turn:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
+/* ── Card ───────────────────────────────────────────────────────────── */
 
-/* ── Footer ────────────────────────────────────────────────────────── */
-
-.gs-cast-book__footer {
-  flex: none;
+.gs-cast__card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 10px;
-  border-top: 0.5px solid var(--gs-hairlines);
-}
-
-.gs-cast-book__counter {
-  font-family: var(--gs-ui);
-  font-size: var(--gs-size-ui);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gs-text-muted);
-  text-align: center;
-}
-
-.gs-cast-book__counter strong {
-  color: var(--gs-ink);
-  font-weight: 600;
-}
-
-.gs-cast-book__gm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-/* ── Thumbnail rail ────────────────────────────────────────────────── */
-
-.gs-cast-book__rail {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 4px;
-}
-
-.gs-cast-book__thumb {
-  flex: 0 0 auto;
-  width: 46px;
-  height: 58px;
-  padding: 0;
-  background: var(--gs-paper-warm);
-  border: 0.5px solid var(--gs-hairlines);
-  border-radius: 3px;
-  overflow: hidden;
+  padding: 14px 14px 12px;
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--gs-paper) 94%, #000) 0%,
+      color-mix(in srgb, var(--gs-paper) 100%, #000) 60%,
+      color-mix(in srgb, var(--gs-paper) 88%, #000) 100%
+    );
+  /* Double-stroke: outer darker line (frame), inner gilt hairline. The inner
+   * rule uses a 2nd box-shadow inset so we don't eat border radius. */
+  border: 1px solid color-mix(in srgb, var(--gs-brand) 55%, transparent);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gs-brand) 24%, transparent),
+    0 2px 0 color-mix(in srgb, #000 24%, transparent);
   cursor: pointer;
-  opacity: 0.62;
-  transition: opacity 120ms ease, border-color 120ms ease;
+  outline: none;
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
-.gs-cast-book__thumb img {
+.gs-cast__card:hover,
+.gs-cast__card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--gs-accent-pink, #e8a4b8);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gs-brand) 36%, transparent),
+    0 4px 0 color-mix(in srgb, #000 28%, transparent),
+    0 0 20px color-mix(in srgb, var(--gs-accent-pink, #e8a4b8) 36%, transparent);
+}
+
+.gs-cast__card.is-excluded {
+  opacity: 0.4;
+  filter: grayscale(0.35);
+}
+
+/* ── Sparkles ───────────────────────────────────────────────────────── */
+
+.gs-cast__sparkle {
+  position: absolute;
+  font-family: var(--gs-display);
+  font-size: 13px;
+  color: color-mix(in srgb, var(--gs-metallic, #d9a46f) 70%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+.gs-cast__sparkle--tl { top: 8px;     left: 10px; }
+.gs-cast__sparkle--tr { top: 10px;    right: 12px; font-size: 11px; opacity: 0.8; }
+.gs-cast__sparkle--bl { bottom: 90px; left: 8px;  font-size: 10px; opacity: 0.55; }
+
+/* ── Portrait panel ─────────────────────────────────────────────────── */
+
+.gs-cast__portrait-box {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--gs-paper) 70%, #000);
+  border: 1px solid color-mix(in srgb, var(--gs-brand) 65%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gs-brand) 22%, transparent);
+}
+
+.gs-cast__portrait {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.gs-cast-book__thumb:hover {
-  opacity: 1;
+.gs-cast__portrait-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gs-display);
+  font-size: 54px;
+  color: color-mix(in srgb, var(--gs-brand) 70%, var(--gs-paper));
+  text-transform: uppercase;
 }
 
-.gs-cast-book__thumb.is-current {
-  opacity: 1;
-  border-color: var(--gs-headers);
-  border-width: 1.5px;
-}
+/* ── Nameplate ──────────────────────────────────────────────────────── */
 
-/* ── Empty state ───────────────────────────────────────────────────── */
-
-.gs-cast-book__empty {
-  flex: 1;
+.gs-cast__nameplate {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
+  gap: 4px;
+  padding: 10px 10px 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--gs-paper) 82%, #000);
+  border: 1px solid color-mix(in srgb, var(--gs-brand) 50%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gs-brand) 18%, transparent);
   text-align: center;
+}
+
+.gs-cast__honorific {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--gs-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gs-accent-pink, #e8a4b8);
+}
+
+.gs-cast__honorific-text { font-weight: 600; }
+
+.gs-cast__name {
+  font-family: var(--gs-display);
+  font-size: 19px;
+  line-height: 1.15;
+  color: var(--gs-headers, var(--gs-ink));
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.gs-cast__subtitle {
+  font-family: var(--gs-body);
+  font-style: italic;
+  font-size: 12px;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--gs-ink) 70%, var(--gs-paper));
+  margin-top: 2px;
+  /* 2-line clamp — long family names shouldn't wreck card height. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── GM manage button ───────────────────────────────────────────────── */
+
+.gs-cast__manage-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  padding: 4px 10px;
+  font-family: var(--gs-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gs-ink);
+  background: color-mix(in srgb, var(--gs-paper) 85%, #000);
+  border: 1px solid color-mix(in srgb, var(--gs-brand) 60%, transparent);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.gs-cast__manage-btn:hover {
+  background: color-mix(in srgb, var(--gs-accent-pink, #e8a4b8) 25%, var(--gs-paper));
+  border-color: var(--gs-accent-pink, #e8a4b8);
+  color: var(--gs-paper);
+}
+
+.gs-cast__manage-btn.is-hidden {
+  background: color-mix(in srgb, var(--gs-accent-pink, #e8a4b8) 20%, var(--gs-paper));
+  color: var(--gs-paper);
+}
+
+/* ── Empty state ────────────────────────────────────────────────────── */
+
+.gs-cast__empty {
+  margin: 40px 0;
 }
