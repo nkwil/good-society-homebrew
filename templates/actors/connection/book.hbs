@@ -59,6 +59,18 @@
                       data-action="clearFullBody"
                       aria-label="{{localize 'GOODSOCIETY.idcard.fullBodyClear'}}">&times;</button>
             {{/if}}
+            {{!-- VN-style scene token toggle — same wiring as Major. --}}
+            <button type="button"
+                    class="gs-btn gs-btn--ghost gs-btn--sm gs-fullbody-toggle{{#if useFullBodyToken}} is-on{{/if}}"
+                    data-action="toggleFullBodyToken"
+                    {{#unless fullBodyUrl}}disabled{{/unless}}
+                    aria-pressed="{{#if useFullBodyToken}}true{{else}}false{{/if}}">
+              {{#if useFullBodyToken}}
+                {{localize "GOODSOCIETY.idcard.fullBodyToggleOn"}}
+              {{else}}
+                {{localize "GOODSOCIETY.idcard.fullBodyToggleOff"}}
+              {{/if}}
+            </button>
           </div>
 
           {{!-- Portrait + nameplate --}}

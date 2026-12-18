@@ -62,6 +62,7 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       pickToken: ConnectionSheet.#pickToken,
       pickFullBody: ConnectionSheet.#pickFullBody,
       clearFullBody: ConnectionSheet.#clearFullBody,
+      toggleFullBodyToken: ConnectionSheet.#toggleFullBodyToken,
       toggleMechanics: ConnectionSheet.#toggleMechanics,
       addPersona: ConnectionSheet.#addPersona,
       switchPersona: ConnectionSheet.#switchPersona,
@@ -196,6 +197,7 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       system,
       portraitUrl,
       fullBodyUrl: this.actor.system?.bio?.fullBodyUrl ?? '',
+      useFullBodyToken: !!this.actor.system?.bio?.useFullBodyToken,
       portraitInitial,
       displayName,
       hasActivePersona,
@@ -338,7 +340,21 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #clearFullBody() {
-    await this.actor.update({ 'system.bio.fullBodyUrl': '' });
+    await this.actor.update({
+      'system.bio.fullBodyUrl':      '',
+      'system.bio.useFullBodyToken': false,
+    });
+  }
+
+  /** Flip the VN-token toggle. The fullbody-token-sync hook picks up
+   *  the change and rewrites prototypeToken + every placed token. */
+  static async #toggleFullBodyToken() {
+    const next = !this.actor.system?.bio?.useFullBodyToken;
+    if (next && !this.actor.system?.bio?.fullBodyUrl) {
+      ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.idcard.fullBodyToggleNoImage'));
+      return;
+    }
+    await this.actor.update({ 'system.bio.useFullBodyToken': next });
   }
 
   /** Click portrait → FilePicker → write the picked image to the right

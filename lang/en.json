@@ -2333,6 +2333,11 @@
     "idcard": {
       "fullBodyHint": "Choose or upload full-body artwork",
       "fullBodyClear": "Remove the full-body artwork",
+      "fullBodyLabel": "Full-body artwork",
+      "fullBodyNpcHint": "Upload a standing sprite, then toggle it on to replace the circular token on the scene.",
+      "fullBodyToggleOn": "Using full body on scene",
+      "fullBodyToggleOff": "Use full body on scene",
+      "fullBodyToggleNoImage": "Upload a full-body image first.",
       "portraitHint": "Choose or upload a portrait — this also becomes the token image",
       "honorific": "Honorific",
       "name": "Name",

@@ -80,6 +80,52 @@
           {{/if}}
         </section>
 
+        {{!-- Full-body art + VN-token toggle. Upload stores the sprite;
+             the toggle flips the on-canvas token between portrait and
+             standing-sprite shape. The fullbody-token-sync hook picks
+             up the change and rewrites prototypeToken + every placed
+             Token document across every scene. --}}
+        {{#if isGM}}
+          <section class="dossier-section dossier-npc-fullbody">
+            <header class="gs-eyebrow">{{localize "GOODSOCIETY.idcard.fullBodyLabel"}}</header>
+            <div class="dossier-npc-fullbody__row">
+              <button type="button"
+                      class="gs-idcard__fullbody-frame"
+                      data-action="pickFullBody"
+                      data-upload-target="fullBody"
+                      title="{{localize 'GOODSOCIETY.idcard.fullBodyHint'}}"
+                      aria-label="{{localize 'GOODSOCIETY.idcard.fullBodyHint'}}">
+                {{#if fullBodyUrl}}
+                  <img class="gs-idcard__fullbody-img" src="{{fullBodyUrl}}" alt="{{displayName}}" />
+                {{else}}
+                  <span class="gs-idcard__fullbody-empty" aria-hidden="true">+</span>
+                {{/if}}
+              </button>
+              {{#if fullBodyUrl}}
+                <button type="button"
+                        class="gs-idcard__fullbody-clear"
+                        data-action="clearFullBody"
+                        title="{{localize 'GOODSOCIETY.idcard.fullBodyClear'}}"
+                        aria-label="{{localize 'GOODSOCIETY.idcard.fullBodyClear'}}">&times;</button>
+              {{/if}}
+              <div class="dossier-npc-fullbody__meta">
+                <p class="dossier-npc-fullbody__hint">{{localize "GOODSOCIETY.idcard.fullBodyNpcHint"}}</p>
+                <button type="button"
+                        class="gs-btn gs-btn--ghost gs-btn--sm gs-fullbody-toggle{{#if useFullBodyToken}} is-on{{/if}}"
+                        data-action="toggleFullBodyToken"
+                        {{#unless fullBodyUrl}}disabled{{/unless}}
+                        aria-pressed="{{#if useFullBodyToken}}true{{else}}false{{/if}}">
+                  {{#if useFullBodyToken}}
+                    {{localize "GOODSOCIETY.idcard.fullBodyToggleOn"}}
+                  {{else}}
+                    {{localize "GOODSOCIETY.idcard.fullBodyToggleOff"}}
+                  {{/if}}
+                </button>
+              </div>
+            </div>
+          </section>
+        {{/if}}
+
         {{!-- GM actions. Capabilities, not upkeep — kept deliberately. --}}
         {{#if isGM}}
           <footer class="dossier-npc-min__gm">

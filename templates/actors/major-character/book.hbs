@@ -77,6 +77,20 @@
                       title="{{localize 'GOODSOCIETY.idcard.fullBodyClear'}}"
                       aria-label="{{localize 'GOODSOCIETY.idcard.fullBodyClear'}}">&times;</button>
             {{/if}}
+            {{!-- VN-style scene token toggle. Flips between the usual
+                 circular portrait and a standing full-body sprite on
+                 every placed token across every scene. --}}
+            <button type="button"
+                    class="gs-btn gs-btn--ghost gs-btn--sm gs-fullbody-toggle{{#if useFullBodyToken}} is-on{{/if}}"
+                    data-action="toggleFullBodyToken"
+                    {{#unless fullBodyUrl}}disabled{{/unless}}
+                    aria-pressed="{{#if useFullBodyToken}}true{{else}}false{{/if}}">
+              {{#if useFullBodyToken}}
+                {{localize "GOODSOCIETY.idcard.fullBodyToggleOn"}}
+              {{else}}
+                {{localize "GOODSOCIETY.idcard.fullBodyToggleOff"}}
+              {{/if}}
+            </button>
           </div>
 
           {{!-- Right — identity and prose --}}

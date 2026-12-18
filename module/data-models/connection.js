@@ -1,4 +1,4 @@
-const { StringField, NumberField, ArrayField, SchemaField, EmbeddedDataField, HTMLField } = foundry.data.fields;
+const { StringField, NumberField, ArrayField, SchemaField, EmbeddedDataField, HTMLField, BooleanField } = foundry.data.fields;
 import { PersonaModel } from './persona.js';
 
 /**
@@ -49,6 +49,10 @@ export class ConnectionDataModel extends foundry.abstract.TypeDataModel {
         // Full-body artwork for the card's left panel; the portrait is the
         // close crop that also becomes the token.
         fullBodyUrl: new StringField({ initial: '' }),
+        // VN-style token toggle — see major-character.js for the full
+        // rationale. When true and fullBodyUrl is set, this actor's
+        // token becomes a 1×2 standing sprite.
+        useFullBodyToken: new BooleanField({ initial: false }),
       }),
       linkedMajorId: new StringField({ initial: '' }),
       impressions: new ArrayField(

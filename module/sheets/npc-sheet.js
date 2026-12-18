@@ -45,6 +45,9 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       promoteToConnection: NpcSheet.#promoteToConnection,
       grantToPlayer:       NpcSheet.#grantToPlayer,
       pickToken:           NpcSheet.#pickToken,
+      pickFullBody:        NpcSheet.#pickFullBody,
+      clearFullBody:       NpcSheet.#clearFullBody,
+      toggleFullBodyToken: NpcSheet.#toggleFullBodyToken,
       // Same DialogV2 textarea pattern as Major's editField + Connection's
       // editDescription — read-only enriched HTML on the sheet, ✎ button
       // opens the editor.
@@ -84,6 +87,11 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       portraitInitial,
       displayName,
       hasActivePersona,
+      // VN-style full-body art + toggle. `fullBodyUrl` stores the asset;
+      // `useFullBodyToken` says whether the on-canvas token currently
+      // uses it (standing sprite) or falls back to the portrait.
+      fullBodyUrl: system?.bio?.fullBodyUrl ?? '',
+      useFullBodyToken: !!system?.bio?.useFullBodyToken,
       // Parsed pronoun set — see Major / Connection sheet for usage.
       enrichedDescription,
       // Presentation-level, so the GM row disappears while previewing as a
@@ -195,6 +203,48 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     if (result === null || result === undefined) return;
     await this.actor.update({ 'system.bio.description': result });
+  }
+
+  /** Full-body artwork — not routed through setActorPortrait. Writing
+   *  `system.bio.fullBodyUrl` triggers the updateActor hook in
+   *  fullbody-token-sync.js, which pushes the image onto prototypeToken
+   *  and every placed Token document for the VN-style scene look. */
+  static async #pickFullBody() {
+    const FP = foundry.applications.apps.FilePicker?.implementation ?? globalThis.FilePicker;
+    if (!FP) {
+      ui.notifications?.error('FilePicker is unavailable in this Foundry build.');
+      return;
+    }
+    const stored = this.actor.system?.bio?.fullBodyUrl;
+    new FP({
+      type: 'image',
+      current: stored || `worlds/${game.world?.id ?? ''}/`,
+      callback: async (path) => {
+        if (!path) return;
+        await this.actor.update({ 'system.bio.fullBodyUrl': path });
+      },
+    }).render(true);
+  }
+
+  static async #clearFullBody() {
+    // Also drop the toggle — no image to show means the token should
+    // go straight back to portrait mode without a second click.
+    await this.actor.update({
+      'system.bio.fullBodyUrl':      '',
+      'system.bio.useFullBodyToken': false,
+    });
+  }
+
+  /** Flip the "use full body on scene" toggle. Writing the field is
+   *  all the sheet does — the fullbody-token-sync hook picks up the
+   *  change and rewrites prototypeToken + every placed token. */
+  static async #toggleFullBodyToken() {
+    const next = !this.actor.system?.bio?.useFullBodyToken;
+    if (next && !this.actor.system?.bio?.fullBodyUrl) {
+      ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.idcard.fullBodyToggleNoImage'));
+      return;
+    }
+    await this.actor.update({ 'system.bio.useFullBodyToken': next });
   }
 
   /** Click portrait → FilePicker → write the picked image to the right

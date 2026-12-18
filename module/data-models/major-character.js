@@ -111,6 +111,12 @@ export class MajorCharacterDataModel extends foundry.abstract.TypeDataModel {
         // this is the standing figure. Empty renders the silhouette
         // placeholder rather than a broken image.
         fullBodyUrl: new StringField({ initial: '' }),
+        // VN-style token toggle. When true (and fullBodyUrl is set), the
+        // actor's prototype + placed tokens render as a tall standing
+        // sprite with ring disabled. When false, the token is the normal
+        // 1×1 portrait. Driven by the sheet toggle, synced by
+        // module/hooks/fullbody-token-sync.js.
+        useFullBodyToken: new BooleanField({ initial: false }),
       }),
       theme: new StringField({
         required: true,

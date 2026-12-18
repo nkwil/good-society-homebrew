@@ -107,6 +107,7 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
       pickFullBody:       MajorCharacterSheet.#pickFullBody,
       toggleMechanics:       MajorCharacterSheet.#toggleMechanics,
       clearFullBody:       MajorCharacterSheet.#clearFullBody,
+      toggleFullBodyToken: MajorCharacterSheet.#toggleFullBodyToken,
       // Edit-button-next-to-eyebrow handler for HTML fields (desire, notes,
       // notesObjectives, backstory). Forwards the click to Foundry's
       // built-in {{editor}} edit anchor so we don't reimplement editor
@@ -491,6 +492,7 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
       // Identity
       portraitUrl,
       fullBodyUrl: this.actor.system?.bio?.fullBodyUrl ?? '',
+      useFullBodyToken: !!this.actor.system?.bio?.useFullBodyToken,
       portraitInitial,
       displayName,
       roleTitle,
@@ -1366,7 +1368,24 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
   }
 
   static async #clearFullBody() {
-    await this.actor.update({ 'system.bio.fullBodyUrl': '' });
+    // Drop the toggle alongside the image — the fullbody-token-sync hook
+    // will reset the token shape to portrait on the next update.
+    await this.actor.update({
+      'system.bio.fullBodyUrl':      '',
+      'system.bio.useFullBodyToken': false,
+    });
+  }
+
+  /** Flip the "use full body on scene" toggle. The fullbody-token-sync
+   *  hook picks up the change and rewrites prototypeToken + every
+   *  placed token across every scene. */
+  static async #toggleFullBodyToken() {
+    const next = !this.actor.system?.bio?.useFullBodyToken;
+    if (next && !this.actor.system?.bio?.fullBodyUrl) {
+      ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.idcard.fullBodyToggleNoImage'));
+      return;
+    }
+    await this.actor.update({ 'system.bio.useFullBodyToken': next });
   }
 
   static async #pickToken(event, target) {

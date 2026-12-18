@@ -692,3 +692,109 @@
 .gs-conncard__body .gs-idcard__fullbody-img {
   max-height: 100%;
 }
+
+/* ── VN-style scene-token toggle ───────────────────────────────────── */
+
+/* The pill lives next to the full-body uploader on Major + Connection
+ * cards, and in the NPC uploader section. When active (`is-on`), the
+ * pill takes on the accent-pink stroke so a glance at the card tells
+ * the GM whether this character is currently rendering as a sprite on
+ * the scene or as a portrait. */
+.gs-fullbody-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.gs-fullbody-toggle.is-on {
+  border-color: var(--gs-accent-pink);
+  color: var(--gs-accent-pink);
+}
+
+.gs-fullbody-toggle.is-on::before {
+  content: "●";
+  font-size: 8px;
+  line-height: 1;
+}
+
+.gs-fullbody-toggle[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* NPC uploader section — mirrors the Major ID-card layout but condensed
+ * since the NPC sheet has no card chrome around the sprite. The row is
+ * frame + clear button + a meta column with the hint text and the toggle. */
+.dossier-npc-fullbody__row {
+  display: grid;
+  grid-template-columns: 120px auto 1fr;
+  grid-template-rows: auto;
+  gap: 12px;
+  align-items: start;
+  padding-top: 8px;
+}
+
+.dossier-npc-fullbody__row .gs-idcard__fullbody-frame {
+  grid-column: 1;
+  width: 120px;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--gs-hairlines);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--gs-paper) 85%, #000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.dossier-npc-fullbody__row .gs-idcard__fullbody-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dossier-npc-fullbody__row .gs-idcard__fullbody-empty {
+  font-family: var(--gs-display);
+  font-size: 42px;
+  color: color-mix(in srgb, var(--gs-brand) 55%, var(--gs-paper));
+}
+
+.dossier-npc-fullbody__row .gs-idcard__fullbody-clear {
+  grid-column: 2;
+  align-self: start;
+  background: transparent;
+  border: 1px solid var(--gs-hairlines);
+  border-radius: 999px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--gs-ink);
+  line-height: 1;
+}
+
+.dossier-npc-fullbody__meta {
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dossier-npc-fullbody__hint {
+  margin: 0;
+  font-family: var(--gs-body);
+  font-size: 12px;
+  font-style: italic;
+  color: color-mix(in srgb, var(--gs-ink) 70%, var(--gs-paper));
+  line-height: 1.4;
+}
+
+.dossier-npc-fullbody__meta .gs-fullbody-toggle {
+  align-self: flex-start;
+  margin-top: 4px;
+}

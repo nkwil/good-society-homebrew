@@ -1,4 +1,4 @@
-const { StringField, ArrayField, SchemaField, EmbeddedDataField, HTMLField } = foundry.data.fields;
+const { StringField, ArrayField, SchemaField, EmbeddedDataField, HTMLField, BooleanField } = foundry.data.fields;
 import { PersonaModel } from './persona.js';
 
 export class NpcDataModel extends foundry.abstract.TypeDataModel {
@@ -27,6 +27,18 @@ export class NpcDataModel extends foundry.abstract.TypeDataModel {
         title: new StringField({ initial: '' }),
         description: new StringField({ initial: '' }),
         portraitUrl: new StringField({ initial: '' }),
+        // Post-MVP (2026-12-17): VN-style scene tokens. Uploading a
+        // full-body sprite here stores the asset; whether it's actually
+        // used ON the canvas token is controlled by `useFullBodyToken`
+        // below (toggleable). Empty url = fall back to the portrait.
+        fullBodyUrl: new StringField({ initial: '' }),
+        // Toggle: when true (and fullBodyUrl is set), the actor's
+        // prototypeToken + every placed token renders as a 1×2 standing
+        // sprite with ring disabled, fit: contain — the VN look. When
+        // false, the token reverts to the normal 1×1 portrait shape.
+        // Driven by the "Use full body on scene" button on the sheet
+        // and synced across scenes by module/hooks/fullbody-token-sync.js.
+        useFullBodyToken: new BooleanField({ initial: false }),
       }),
       sceneInfo: new SchemaField({
         // Post-MVP §10.2: hover-card subtitle line (italic Crimson; ~50 chars).
