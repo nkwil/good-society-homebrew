@@ -289,25 +289,57 @@
   gap: 8px;
 }
 
-/* Member row — cross-theme: left accent + name resolve to the Major's --gs-brand */
+/* Member row — cross-theme: left accent + name resolve to the member's
+ * --gs-brand. The row is now a two-child flex container: a wide "open"
+ * button and a small unlink button on the right. Previously the row
+ * itself was the button; splitting it lets us keep the whole-row click
+ * target while adding a separate × affordance. */
 .gs-family-member-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  /* hardcoded house --gs-paper-warm — prevents Major-theme cascade from changing row bg */
+  background: #372837;
+  border-radius: 6px;
+  border-left: 2.5px solid var(--gs-brand); /* member's brand via .gs-themed wrapper */
+  overflow: hidden;
+}
+
+.gs-family-member-row__open {
   display: grid;
   grid-template-columns: 36px 1fr auto;
   gap: 12px;
   align-items: center;
   padding: 8px 14px;
-  /* hardcoded house --gs-paper-warm — prevents Major-theme cascade from changing row bg */
-  background: #372837;
-  border-radius: 6px;
+  background: transparent;
   border: none;
-  border-left: 2.5px solid var(--gs-brand); /* Major's brand via .gs-themed wrapper */
   cursor: pointer;
   text-align: left;
-  width: 100%;
+  flex: 1;
+  color: inherit;
 }
 
-.gs-family-member-row:hover {
+.gs-family-member-row__open:hover {
   background: #2a1e2b; /* hardcoded house --gs-paper */
+}
+
+.gs-family-member-row__unlink {
+  flex: 0 0 auto;
+  width: 28px;
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(255,255,255,0.08);
+  color: #f0e1d2;
+  opacity: 0.4;
+  font-size: 18px;
+  cursor: pointer;
+  transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.gs-family-member-row__unlink:hover {
+  opacity: 1;
+  background: rgba(220, 80, 80, 0.15);
+  color: #e8a4b8;
 }
 
 .gs-family-member-row__portrait {

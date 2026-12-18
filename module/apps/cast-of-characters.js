@@ -86,8 +86,13 @@ export function refreshCastApps() {
  * its own actor list.
  */
 export function registerCastHooks() {
+  // Family CRUD matters too: renaming a family, changing its crest
+  // motto, or deleting one should re-render the cast's family section
+  // headers. Cast actor CRUD covers the member grid itself. Everything
+  // else is a no-op.
   const refreshIfRelevant = (actor) => {
-    if (!actor || !CAST_TYPES.includes(actor.type)) return;
+    if (!actor) return;
+    if (!CAST_TYPES.includes(actor.type) && actor.type !== 'family') return;
     refreshCastApps();
   };
   Hooks.on('updateActor', refreshIfRelevant);
@@ -202,25 +207,90 @@ export class CastOfCharactersApp extends HandlebarsApplicationMixin(ApplicationV
       a => CAST_TYPES.includes(a.type),
     ) ?? []);
 
-    // Group by type so the grid can label each section.
-    const byType = { 'major-character': [], connection: [], npc: [] };
+    // Family-first grouping: each family actor becomes a section
+    // header, its members slot inside; any cast actor with no
+    // `system.familyId` (or a stale id) falls through to a
+    // single "Unaffiliated" section at the bottom. Within a
+    // section the Majors sit first, then Connections, then NPCs —
+    // same visual order the type-only grouping used.
+    const showingHidden = isGM && this._manage;
+    const TYPE_ORDER = ['major-character', 'connection', 'npc'];
+    const TYPE_LABEL = {
+      'major-character': game.i18n.localize('GOODSOCIETY.castOfCharacters.group.majors'),
+      'connection':      game.i18n.localize('GOODSOCIETY.castOfCharacters.group.connections'),
+      'npc':             game.i18n.localize('GOODSOCIETY.castOfCharacters.group.npcs'),
+    };
+
+    // Index families by id for section-header lookup.
+    const families = new Map();
+    for (const f of (game.actors?.filter(a => a.type === 'family') ?? [])) {
+      families.set(f.id, f);
+    }
+
+    // Bucket cards by family. "" is the unaffiliated bucket.
+    const byFamily = new Map();
+    const bucket = (fid) => {
+      if (!byFamily.has(fid)) byFamily.set(fid, { 'major-character': [], connection: [], npc: [] });
+      return byFamily.get(fid);
+    };
     for (const actor of visibleActors) {
-      const card = _buildCard(actor, { excluded, showingHidden: isGM && this._manage });
+      const card = _buildCard(actor, { excluded, showingHidden });
       if (!card.render) continue;
-      byType[actor.type]?.push(card);
+      const rawFid = actor.system?.familyId ?? '';
+      const fid = (rawFid && families.has(rawFid)) ? rawFid : '';
+      bucket(fid)[actor.type]?.push(card);
     }
 
-    // Stable alpha order within each group (persona name wins, matching
-    // profileName) so re-renders don't shuffle cards around.
-    for (const list of Object.values(byType)) {
-      list.sort((a, b) => a.name.localeCompare(b.name));
+    // Stable alpha order inside every sub-bucket so re-renders don't
+    // shuffle cards around.
+    for (const buckets of byFamily.values()) {
+      for (const list of Object.values(buckets)) {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      }
     }
 
-    const groups = [
-      { key: 'major-character', label: game.i18n.localize('GOODSOCIETY.castOfCharacters.group.majors'),      cards: byType['major-character'] },
-      { key: 'connection',      label: game.i18n.localize('GOODSOCIETY.castOfCharacters.group.connections'), cards: byType.connection },
-      { key: 'npc',             label: game.i18n.localize('GOODSOCIETY.castOfCharacters.group.npcs'),        cards: byType.npc },
-    ].filter(g => g.cards.length > 0);
+    // Ordered list of family sections, then unaffiliated last.
+    const familyIds = [...byFamily.keys()]
+      .filter(id => id !== '')
+      .sort((a, b) => (families.get(a).name ?? '').localeCompare(families.get(b).name ?? ''));
+
+    const buildSection = (label, buckets, opts = {}) => {
+      const subgroups = TYPE_ORDER
+        .map(t => ({ key: t, label: TYPE_LABEL[t], cards: buckets[t] }))
+        .filter(sg => sg.cards.length > 0);
+      const totalCards = subgroups.reduce((n, sg) => n + sg.cards.length, 0);
+      return {
+        key: opts.key ?? label,
+        label,
+        subtitle: opts.subtitle ?? '',
+        crestInitial: opts.crestInitial ?? '',
+        memberCount: totalCards,
+        subgroups,
+      };
+    };
+
+    const groups = familyIds
+      .map(fid => {
+        const family = families.get(fid);
+        const name = family.system?.familyName || family.name;
+        const motto = family.system?.crest?.motto ?? '';
+        const initial = (name?.[0] ?? '?').toUpperCase();
+        return buildSection(
+          game.i18n.format('GOODSOCIETY.castOfCharacters.familyHeader', { name }),
+          byFamily.get(fid),
+          { key: `family-${fid}`, subtitle: motto, crestInitial: initial },
+        );
+      })
+      .filter(section => section.subgroups.length > 0);
+
+    if (byFamily.has('')) {
+      const unaffiliated = buildSection(
+        game.i18n.localize('GOODSOCIETY.castOfCharacters.unaffiliated'),
+        byFamily.get(''),
+        { key: 'unaffiliated' },
+      );
+      if (unaffiliated.subgroups.length > 0) groups.push(unaffiliated);
+    }
 
     ctx.isGM        = isGM;
     ctx.manageMode  = isGM && this._manage;

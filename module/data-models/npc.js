@@ -54,6 +54,8 @@ export class NpcDataModel extends foundry.abstract.TypeDataModel {
       }),
       personas: new ArrayField(new EmbeddedDataField(PersonaModel)),
       activePersonaId: new StringField({ initial: '' }),
+      // Optional family tie — see connection.js for the full rationale.
+      familyId: new StringField({ initial: '' }),
     };
   }
 }

@@ -30,14 +30,38 @@
 
   {{#if hasCards}}
     {{#each groups}}
-      <section class="gs-cast__group">
-        <header class="gs-cast__group-header">
-          <span class="gs-cast__group-label">{{this.label}}</span>
-          <span class="gs-cast__group-rule"></span>
+      <section class="gs-cast__family" data-family-key="{{this.key}}">
+
+        {{!-- Family header. Each section is an entire household — the
+             crest initial + name + optional motto sit on one row, then
+             the member-type subgroups (Majors / Connections / NPCs)
+             render below. "Unaffiliated" uses the same chrome minus
+             the crest medallion. --}}
+        <header class="gs-cast__family-header">
+          {{#if this.crestInitial}}
+            <span class="gs-cast__family-crest" aria-hidden="true">{{this.crestInitial}}</span>
+          {{/if}}
+          <div class="gs-cast__family-title">
+            <span class="gs-cast__family-name">{{this.label}}</span>
+            {{#if this.subtitle}}
+              <span class="gs-cast__family-motto">{{this.subtitle}}</span>
+            {{/if}}
+          </div>
+          <span class="gs-cast__family-count">
+            {{this.memberCount}}
+          </span>
+          <span class="gs-cast__family-rule"></span>
         </header>
 
-        <div class="gs-cast__grid">
-          {{#each this.cards}}
+        {{#each this.subgroups}}
+          <section class="gs-cast__group gs-cast__group--sub" data-type="{{this.key}}">
+            <header class="gs-cast__group-header">
+              <span class="gs-cast__group-label">{{this.label}}</span>
+              <span class="gs-cast__group-rule"></span>
+            </header>
+
+            <div class="gs-cast__grid">
+              {{#each this.cards}}
             <article class="gs-cast__card gs-themed {{#if isExcluded}}is-excluded{{/if}}"
                      data-theme="{{themeId}}"
                      data-actor-id="{{id}}"
@@ -77,9 +101,12 @@
               </div>
 
               {{!-- GM manage control: toggle this actor's visibility.
-                   Rendered inside the card but stopped from bubbling into
-                   the sheet-open click through its own data-action. --}}
-              {{#if ../../manageMode}}
+                   Lives inside the card; uses its own action so the
+                   click isn't swallowed by the openActor binding on
+                   the card itself. Three #each levels now sit between
+                   this chip and manageMode on root: groups → subgroups
+                   → cards → me, so refer with ../../../. --}}
+              {{#if ../../../manageMode}}
                 <button type="button"
                         class="gs-cast__manage-btn {{#if isExcluded}}is-hidden{{/if}}"
                         data-action="toggleExclude"
@@ -92,8 +119,11 @@
                 </button>
               {{/if}}
             </article>
-          {{/each}}
-        </div>
+              {{/each}}
+            </div>
+          </section>
+        {{/each}}
+
       </section>
     {{/each}}
   {{else}}

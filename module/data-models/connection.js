@@ -55,6 +55,12 @@ export class ConnectionDataModel extends foundry.abstract.TypeDataModel {
         useFullBodyToken: new BooleanField({ initial: false }),
       }),
       linkedMajorId: new StringField({ initial: '' }),
+      // Optional family tie. Mirrors Major.system.familyId so the Cast
+      // of Characters can group all three actor types under the same
+      // household header; the Family sheet derives its members list
+      // dynamically from this field, so there's no reverse-sync to
+      // keep in step.
+      familyId: new StringField({ initial: '' }),
       impressions: new ArrayField(
         new SchemaField({
           majorId: new StringField({ initial: '' }),

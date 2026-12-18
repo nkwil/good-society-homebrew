@@ -33,7 +33,9 @@ export class FamilySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
       openMajor:       FamilySheet.#openMajor,
-      linkMajor:       FamilySheet.#linkMajor,
+      linkMajor:       FamilySheet.#linkMember,   // alias — older markup still works
+      linkMember:      FamilySheet.#linkMember,
+      unlinkMember:    FamilySheet.#unlinkMember,
       toggleVisibility: FamilySheet.#toggleVisibility,
       editNotes:       FamilySheet.#editNotes,
       pickCrest:       FamilySheet.#pickCrest,
@@ -57,9 +59,18 @@ export class FamilySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const familyName = system.familyName || this.actor.name || '';
     const familyInitial = (familyName[0] ?? 'F').toUpperCase();
 
-    const memberActors = (system.memberMajorIds ?? [])
-      .map(id => game.actors?.get(id))
-      .filter(Boolean);
+    // Members are derived live from each actor's `system.familyId` —
+    // there's no secondary list to keep in sync. Supports Majors,
+    // Connections, and NPCs equally; legacy data still in
+    // `memberMajorIds` is folded in so older worlds don't lose
+    // members overnight.
+    const CAST_TYPES = ['major-character', 'connection', 'npc'];
+    const familyId = this.actor.id;
+    const legacy = new Set(system.memberMajorIds ?? []);
+    const memberActors = (game.actors?.filter(a =>
+      CAST_TYPES.includes(a.type)
+      && (a.system?.familyId === familyId || legacy.has(a.id))
+    ) ?? []);
 
     const memberCount = memberActors.length;
     const heirStatusPositive = HEIR_POSITIVE.has(system.heirStatus);
@@ -83,13 +94,27 @@ export class FamilySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       heirStatusPositive,
       memberActors: memberActors.map(a => {
         const peerage = a.system?.bio?.peerage ?? '';
+        // Subtitle fallback by type so Connection + NPC rows aren't
+        // blank where the Major's peerage sits — this reads as "the
+        // row's identity caption" regardless of actor kind.
+        let subtitle = '';
+        if (a.type === 'major-character') {
+          subtitle = peerage ? game.i18n.localize(`GOODSOCIETY.major.peerage.${peerage}`) : '';
+        } else if (a.type === 'connection') {
+          subtitle = a.system?.bio?.relationshipLabel
+            ?? game.i18n.localize('GOODSOCIETY.castOfCharacters.honorific.connection');
+        } else if (a.type === 'npc') {
+          subtitle = a.system?.bio?.role
+            ?? game.i18n.localize('GOODSOCIETY.castOfCharacters.honorific.npc');
+        }
         return {
           id: a.id,
           name: a.name,
+          type: a.type,
           theme: a.system?.theme ?? 'npc',
           initial: (a.name?.[0] ?? '?').toUpperCase(),
           portraitUrl: profilePic(a),  // §8.5 token-based
-          peerage: peerage ? game.i18n.localize(`GOODSOCIETY.major.peerage.${peerage}`) : '',
+          peerage: subtitle,
         };
       }),
     };
@@ -102,37 +127,81 @@ export class FamilySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     actor?.sheet?.render(true);
   }
 
-  static async #linkMajor() {
-    const alreadyLinked = new Set(this.actor.system.memberMajorIds ?? []);
-    const majors = (game.actors?.filter(a => a.type === 'major-character') ?? [])
-      .filter(a => !alreadyLinked.has(a.id));
+  /** Add a Major, Connection, or NPC to this family. Writes
+   *  `system.familyId` on the chosen actor; the Family sheet picks
+   *  the member up on its next render via the derived members list. */
+  static async #linkMember() {
+    const CAST_TYPES = ['major-character', 'connection', 'npc'];
+    const familyId = this.actor.id;
+    const candidates = (game.actors?.filter(a =>
+      CAST_TYPES.includes(a.type) && a.system?.familyId !== familyId
+    ) ?? []);
 
-    if (!majors.length) {
-      ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.family.noMajorsToLink'));
+    if (!candidates.length) {
+      ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.family.noMembersToLink'));
       return;
     }
 
-    const options = majors
-      .map(a => `<option value="${a.id}">${foundry.utils.escapeHTML(a.name)}</option>`)
+    // Group in the dropdown so the GM sees Majors first, then
+    // Connections, then NPCs — same visual order the Cast uses.
+    const typeLabel = {
+      'major-character': game.i18n.localize('GOODSOCIETY.castOfCharacters.group.majors'),
+      'connection':      game.i18n.localize('GOODSOCIETY.castOfCharacters.group.connections'),
+      'npc':             game.i18n.localize('GOODSOCIETY.castOfCharacters.group.npcs'),
+    };
+    const sections = CAST_TYPES
+      .map(t => {
+        const group = candidates.filter(a => a.type === t);
+        if (!group.length) return '';
+        const opts = group
+          .map(a => `<option value="${a.id}">${foundry.utils.escapeHTML(a.name)}</option>`)
+          .join('');
+        return `<optgroup label="${typeLabel[t]}">${opts}</optgroup>`;
+      })
       .join('');
-    const majorId = await foundry.applications.api.DialogV2.prompt({
-      window: { title: game.i18n.localize('GOODSOCIETY.family.linkMajorTitle') },
-      content: `<label style="display:block;margin-bottom:6px">${game.i18n.localize('GOODSOCIETY.family.linkMajorSelect')}<select name="majorId" style="width:100%;margin-top:4px">${options}</select></label>`,
+
+    const actorId = await foundry.applications.api.DialogV2.prompt({
+      window: { title: game.i18n.localize('GOODSOCIETY.family.linkMemberTitle') },
+      content: `<label style="display:block;margin-bottom:6px">${game.i18n.localize('GOODSOCIETY.family.linkMemberSelect')}<select name="actorId" style="width:100%;margin-top:4px">${sections}</select></label>`,
       ok: {
-        label: game.i18n.localize('GOODSOCIETY.family.linkMajorConfirm'),
-        callback: (_ev, button) => button.form.elements.majorId.value,
+        label: game.i18n.localize('GOODSOCIETY.family.linkMemberConfirm'),
+        callback: (_ev, button) => button.form.elements.actorId.value,
       },
+      rejectClose: false,
     });
-    if (!majorId) return;
+    if (!actorId) return;
 
-    const major = game.actors?.get(majorId);
-    if (!major) return;
+    const actor = game.actors?.get(actorId);
+    if (!actor) return;
 
-    // Two-way link: add to family memberMajorIds + set familyId on the Major.
-    await this.actor.update({
-      'system.memberMajorIds': [...(this.actor.system.memberMajorIds ?? []), majorId],
-    });
-    await major.update({ 'system.familyId': this.actor.id });
+    await actor.update({ 'system.familyId': this.actor.id });
+
+    // Prune the legacy memberMajorIds mirror so it doesn't re-surface
+    // a previously-removed actor the next time the sheet renders.
+    const legacy = this.actor.system.memberMajorIds ?? [];
+    if (actor.type === 'major-character' && !legacy.includes(actorId)) {
+      await this.actor.update({
+        'system.memberMajorIds': [...legacy, actorId],
+      });
+    }
+  }
+
+  /** Remove an actor from this family. Clears both the actor's
+   *  `familyId` and any legacy entry in `memberMajorIds`. */
+  static async #unlinkMember(event, target) {
+    const actorId = target?.dataset?.actorId
+      ?? target?.closest?.('[data-actor-id]')?.dataset?.actorId;
+    if (!actorId) return;
+    const actor = game.actors?.get(actorId);
+    if (actor?.system?.familyId === this.actor.id) {
+      await actor.update({ 'system.familyId': '' });
+    }
+    const legacy = this.actor.system.memberMajorIds ?? [];
+    if (legacy.includes(actorId)) {
+      await this.actor.update({
+        'system.memberMajorIds': legacy.filter(id => id !== actorId),
+      });
+    }
   }
 
   static async #toggleVisibility(event, target) {

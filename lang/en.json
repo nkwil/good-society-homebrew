@@ -197,6 +197,12 @@
       "member": "member",
       "members": "members",
       "linkMajor": "link a Major",
+      "linkMember": "link a member",
+      "linkMemberTitle": "Link a member",
+      "linkMemberSelect": "Pick a Major, Connection, or NPC to add to this family.",
+      "linkMemberConfirm": "Link",
+      "noMembersToLink": "No unlinked Major, Connection, or NPC actors found in this world.",
+      "unlinkMember": "Remove from family",
       "houseMotto": "House Motto",
       "mottoPlaceholder": "Probity. Patience. Honour.",
       "pickCrest": "Pick or upload a crest image",
@@ -2300,7 +2306,9 @@
         "npcs": "Of the town"
       },
       "emptyGM": "No characters yet. Open an NPC, Connection, or Major sheet and the cast fills in automatically.",
-      "emptyPlayer": "No characters yet. Your GM will introduce them as you meet them."
+      "emptyPlayer": "No characters yet. Your GM will introduce them as you meet them.",
+      "familyHeader": "House of {name}",
+      "unaffiliated": "Unaffiliated"
     },
     "eventCommandCenter": {
       "windowTitle": "Random Event Command Center",

@@ -14,40 +14,49 @@
   {{#if memberActors.length}}
     <div class="gs-family-sheet__member-list">
       {{#each memberActors}}
-        {{!-- Each row wrapped in the Major's theme — left-edge accent resolves to that Major's --gs-brand --}}
-        <button class="gs-family-member-row gs-themed"
-                data-theme="{{this.theme}}"
-                type="button"
-                data-action="openMajor"
-                data-actor-id="{{this.id}}">
+        {{!-- Row wraps the member's theme so the left-edge accent
+             resolves to that actor's --gs-brand. Button reads as
+             "open this character"; the small × on the right unlinks
+             them from the family without opening the sheet. --}}
+        <div class="gs-family-member-row gs-themed" data-theme="{{this.theme}}">
+          <button class="gs-family-member-row__open"
+                  type="button"
+                  data-action="openMajor"
+                  data-actor-id="{{this.id}}">
 
-          {{!-- Portrait / initial --}}
-          {{#if this.portraitUrl}}
-            <img class="gs-family-member-row__portrait"
-                 src="{{this.portraitUrl}}"
-                 alt="{{this.name}}" />
-          {{else}}
-            <span class="gs-family-member-row__initial">{{this.initial}}</span>
-          {{/if}}
-
-          {{!-- Name + peerage --}}
-          <div class="gs-family-member-row__info">
-            <span class="gs-family-member-row__name">{{this.name}}</span>
-            {{#if this.peerage}}
-              <span class="gs-family-member-row__peerage">{{this.peerage}}</span>
-            {{/if}}
-          </div>
-
-          {{!-- Theme code --}}
-          <span class="gs-family-member-row__theme">
-            {{#if (eq this.theme "npc")}}
-              {{localize "GOODSOCIETY.family.noTheme"}}
+            {{!-- Portrait / initial --}}
+            {{#if this.portraitUrl}}
+              <img class="gs-family-member-row__portrait"
+                   src="{{this.portraitUrl}}"
+                   alt="{{this.name}}" />
             {{else}}
-              theme · {{this.theme}}
+              <span class="gs-family-member-row__initial">{{this.initial}}</span>
             {{/if}}
-          </span>
 
-        </button>
+            {{!-- Name + subtitle (peerage / role / relationship) --}}
+            <div class="gs-family-member-row__info">
+              <span class="gs-family-member-row__name">{{this.name}}</span>
+              {{#if this.peerage}}
+                <span class="gs-family-member-row__peerage">{{this.peerage}}</span>
+              {{/if}}
+            </div>
+
+            {{!-- Type tag so the GM can tell Connections + NPCs
+                 apart from Majors inside the family list. --}}
+            <span class="gs-family-member-row__theme">
+              {{#if (eq this.type "major-character")}}major{{/if}}
+              {{#if (eq this.type "connection")}}connection{{/if}}
+              {{#if (eq this.type "npc")}}npc{{/if}}
+            </span>
+          </button>
+
+          <button class="gs-family-member-row__unlink"
+                  type="button"
+                  data-action="unlinkMember"
+                  data-actor-id="{{this.id}}"
+                  title="{{localize 'GOODSOCIETY.family.unlinkMember'}}"
+                  aria-label="{{localize 'GOODSOCIETY.family.unlinkMember'}}">&times;</button>
+        </div>
       {{/each}}
     </div>
   {{else}}
