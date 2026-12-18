@@ -494,6 +494,17 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
       portraitUrl,
       fullBodyUrl: this.actor.system?.bio?.fullBodyUrl ?? '',
       useFullBodyToken: !!this.actor.system?.bio?.useFullBodyToken,
+      // Family picker — list of every Family actor in the world. The
+      // existing `familyName` (derived earlier in the context) still
+      // drives the reputation criteria crest; this dropdown lets the
+      // user actually pick a family rather than only see one.
+      familyOptions: (game.actors?.filter(a => a.type === 'family') ?? [])
+        .map(f => ({
+          id: f.id,
+          name: f.system?.familyName || f.name,
+          selected: f.id === (this.actor.system?.familyId ?? ''),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
       portraitInitial,
       displayName,
       roleTitle,

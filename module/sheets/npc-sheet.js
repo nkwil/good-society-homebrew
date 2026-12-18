@@ -93,6 +93,15 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // uses it (standing sprite) or falls back to the portrait.
       fullBodyUrl: system?.bio?.fullBodyUrl ?? '',
       useFullBodyToken: !!system?.bio?.useFullBodyToken,
+      // Family picker options — same shape as the Connection sheet uses.
+      familyId: system?.familyId ?? '',
+      familyOptions: (game.actors?.filter(a => a.type === 'family') ?? [])
+        .map(f => ({
+          id: f.id,
+          name: f.system?.familyName || f.name,
+          selected: f.id === (system?.familyId ?? ''),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
       // Parsed pronoun set — see Major / Connection sheet for usage.
       enrichedDescription,
       // Presentation-level, so the GM row disappears while previewing as a

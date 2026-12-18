@@ -126,6 +126,19 @@
                   {{#if activePersonaExplicit}}{{displayName}}{{else}}{{localize "GOODSOCIETY.idcard.trueIdentity"}}{{/if}} &#9662;
                 </span>
               </button>
+
+              {{!-- Family tie. Setting this file groups this Connection
+                   under the chosen family in the Cast of Characters
+                   and adds it to that family's member list. --}}
+              <label class="gs-family-picker">
+                <span class="gs-family-picker__label">{{localize "GOODSOCIETY.family.picker.label"}}</span>
+                <select name="system.familyId" class="gs-family-picker__select">
+                  <option value="" {{#unless familyId}}selected{{/unless}}>{{localize "GOODSOCIETY.family.picker.none"}}</option>
+                  {{#each familyOptions}}
+                    <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+                  {{/each}}
+                </select>
+              </label>
             </div>
           </div>
         </div>

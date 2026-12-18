@@ -80,6 +80,22 @@
           {{/if}}
         </section>
 
+        {{!-- Family tie. Setting this file groups the NPC under the
+             chosen family in the Cast of Characters. --}}
+        {{#if isGM}}
+          <section class="dossier-section">
+            <label class="gs-family-picker">
+              <span class="gs-family-picker__label">{{localize "GOODSOCIETY.family.picker.label"}}</span>
+              <select name="system.familyId" class="gs-family-picker__select">
+                <option value="" {{#unless familyId}}selected{{/unless}}>{{localize "GOODSOCIETY.family.picker.none"}}</option>
+                {{#each familyOptions}}
+                  <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+                {{/each}}
+              </select>
+            </label>
+          </section>
+        {{/if}}
+
         {{!-- Full-body art + VN-token toggle. Upload stores the sprite;
              the toggle flips the on-canvas token between portrait and
              standing-sprite shape. The fullbody-token-sync hook picks

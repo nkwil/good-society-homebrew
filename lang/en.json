@@ -203,6 +203,10 @@
       "linkMemberConfirm": "Link",
       "noMembersToLink": "No unlinked Major, Connection, or NPC actors found in this world.",
       "unlinkMember": "Remove from family",
+      "picker": {
+        "label": "Family",
+        "none": "— no family —"
+      },
       "houseMotto": "House Motto",
       "mottoPlaceholder": "Probity. Patience. Honour.",
       "pickCrest": "Pick or upload a crest image",

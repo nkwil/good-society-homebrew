@@ -199,6 +199,18 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       portraitUrl,
       fullBodyUrl: this.actor.system?.bio?.fullBodyUrl ?? '',
       useFullBodyToken: !!this.actor.system?.bio?.useFullBodyToken,
+      // Family picker options. Each entry carries `selected` so the
+      // template doesn't have to re-derive it per option. The current
+      // familyId is the raw actor value; "" renders the "— no family —"
+      // top row.
+      familyId: this.actor.system?.familyId ?? '',
+      familyOptions: (game.actors?.filter(a => a.type === 'family') ?? [])
+        .map(f => ({
+          id: f.id,
+          name: f.system?.familyName || f.name,
+          selected: f.id === (this.actor.system?.familyId ?? ''),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
       portraitInitial,
       displayName,
       hasActivePersona,

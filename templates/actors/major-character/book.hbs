@@ -207,7 +207,13 @@
               </div>
               <div class="gs-idcard__stat">
                 <span class="gs-idcard__stat-label">{{localize "GOODSOCIETY.idcard.family"}}</span>
-                <span class="gs-idcard__stat-value">{{#if familyName}}{{familyName}}{{else}}&mdash;{{/if}}</span>
+                <select class="gs-idcard__stat-value gs-idcard__stat-value--select"
+                        name="system.familyId">
+                  <option value="" {{#unless system.familyId}}selected{{/unless}}>{{localize "GOODSOCIETY.family.picker.none"}}</option>
+                  {{#each familyOptions}}
+                    <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+                  {{/each}}
+                </select>
               </div>
             </div>
 

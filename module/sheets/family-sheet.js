@@ -142,8 +142,11 @@ export class FamilySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       return;
     }
 
-    // Group in the dropdown so the GM sees Majors first, then
-    // Connections, then NPCs — same visual order the Cast uses.
+    // Dividers are rendered as disabled <option> entries rather than
+    // <optgroup> — <optgroup> looked right in markup but was swallowed
+    // in some Foundry/browser combos, hiding every non-Major entry.
+    // Plain options always render, and the GM still sees the type
+    // grouping (Majors first, then Connections, then NPCs).
     const typeLabel = {
       'major-character': game.i18n.localize('GOODSOCIETY.castOfCharacters.group.majors'),
       'connection':      game.i18n.localize('GOODSOCIETY.castOfCharacters.group.connections'),
@@ -153,10 +156,11 @@ export class FamilySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       .map(t => {
         const group = candidates.filter(a => a.type === t);
         if (!group.length) return '';
+        const divider = `<option disabled>── ${typeLabel[t]} ──</option>`;
         const opts = group
           .map(a => `<option value="${a.id}">${foundry.utils.escapeHTML(a.name)}</option>`)
           .join('');
-        return `<optgroup label="${typeLabel[t]}">${opts}</optgroup>`;
+        return divider + opts;
       })
       .join('');
 

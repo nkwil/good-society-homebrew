@@ -693,6 +693,44 @@
   max-height: 100%;
 }
 
+/* ── Family picker (sheet-side) ───────────────────────────────────── */
+
+/* Labeled dropdown that writes directly to system.familyId via form
+ * submitOnChange. Sits on the Connection + NPC + Major sheets so the
+ * GM can slot a character into a family without opening the Family
+ * sheet. "— no family —" is the top option so clearing a tie is as
+ * easy as setting one. */
+.gs-family-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.gs-family-picker__label {
+  font-family: var(--gs-ui);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gs-ink) 65%, var(--gs-paper));
+}
+
+.gs-family-picker__select {
+  font-family: var(--gs-body, 'Fraunces', serif);
+  font-size: 13px;
+  padding: 5px 8px;
+  border: 0.5px solid var(--gs-hairlines);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gs-paper) 85%, #000);
+  color: var(--gs-ink);
+  cursor: pointer;
+}
+
+.gs-family-picker__select:focus {
+  outline: none;
+  border-color: var(--gs-accent-pink);
+}
+
 /* ── Scene-token mode (segmented control) ─────────────────────────── */
 
 /* Labeled two-pill picker so the current state is unambiguous: the
@@ -784,10 +822,16 @@
   padding-top: 8px;
 }
 
+/* Portrait-aspect frame for the NPC uploader. Overrides the ID-card
+ * frame's `flex: 1` + `min-height: 0` (which collapse to zero height
+ * inside a grid cell) with explicit width + height so the preview
+ * actually looks like the sprite it represents. */
 .dossier-npc-fullbody__row .gs-idcard__fullbody-frame {
   grid-column: 1;
+  flex: none;
   width: 120px;
-  aspect-ratio: 3 / 4;
+  height: 180px;
+  min-height: 180px;
   border: 1px solid var(--gs-hairlines);
   border-radius: 6px;
   background: color-mix(in srgb, var(--gs-paper) 85%, #000);
@@ -796,12 +840,13 @@
   justify-content: center;
   overflow: hidden;
   cursor: pointer;
+  margin: 0;
 }
 
 .dossier-npc-fullbody__row .gs-idcard__fullbody-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
