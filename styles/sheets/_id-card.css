@@ -693,34 +693,83 @@
   max-height: 100%;
 }
 
-/* ── VN-style scene-token toggle ───────────────────────────────────── */
+/* ── Scene-token mode (segmented control) ─────────────────────────── */
 
-/* The pill lives next to the full-body uploader on Major + Connection
- * cards, and in the NPC uploader section. When active (`is-on`), the
- * pill takes on the accent-pink stroke so a glance at the card tells
- * the GM whether this character is currently rendering as a sprite on
- * the scene or as a portrait. */
-.gs-fullbody-toggle {
-  display: inline-flex;
-  align-items: center;
+/* Labeled two-pill picker so the current state is unambiguous: the
+ * active mode is highlighted, and the hint line explains what clicking
+ * will do. Replaces the earlier single-button toggle whose state was
+ * hard to read at a glance. Lives next to the full-body uploader on
+ * every cast sheet. */
+.gs-token-mode {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 0.5px solid var(--gs-hairlines);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--gs-paper) 90%, #000 0%);
 }
 
-.gs-fullbody-toggle.is-on {
-  border-color: var(--gs-accent-pink);
+.gs-token-mode__label {
+  font-family: var(--gs-ui);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gs-ink) 65%, var(--gs-paper));
+}
+
+.gs-token-mode__group {
+  display: inline-flex;
+  border: 1px solid var(--gs-hairlines);
+  border-radius: 999px;
+  overflow: hidden;
+  background: transparent;
+  align-self: flex-start;
+}
+
+.gs-token-mode__btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 6px 14px;
+  font-family: var(--gs-ui);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--gs-ink);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+  min-width: 80px;
+}
+
+.gs-token-mode__btn + .gs-token-mode__btn {
+  border-left: 1px solid var(--gs-hairlines);
+}
+
+.gs-token-mode__btn:hover:not([disabled]):not(.is-active) {
+  background: color-mix(in srgb, var(--gs-accent-pink) 10%, transparent);
   color: var(--gs-accent-pink);
 }
 
-.gs-fullbody-toggle.is-on::before {
-  content: "●";
-  font-size: 8px;
-  line-height: 1;
+.gs-token-mode__btn.is-active {
+  background: var(--gs-accent-pink);
+  color: var(--gs-paper);
+  font-weight: 600;
+  cursor: default;
 }
 
-.gs-fullbody-toggle[disabled] {
-  opacity: 0.45;
+.gs-token-mode__btn[disabled] {
+  opacity: 0.4;
   cursor: not-allowed;
+}
+
+.gs-token-mode__hint {
+  margin: 2px 0 0;
+  font-family: var(--gs-body);
+  font-size: 11px;
+  font-style: italic;
+  color: color-mix(in srgb, var(--gs-ink) 65%, var(--gs-paper));
+  line-height: 1.35;
 }
 
 /* NPC uploader section — mirrors the Major ID-card layout but condensed

@@ -108,6 +108,7 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
       toggleMechanics:       MajorCharacterSheet.#toggleMechanics,
       clearFullBody:       MajorCharacterSheet.#clearFullBody,
       toggleFullBodyToken: MajorCharacterSheet.#toggleFullBodyToken,
+      setTokenMode:        MajorCharacterSheet.#setTokenMode,
       // Edit-button-next-to-eyebrow handler for HTML fields (desire, notes,
       // notesObjectives, backstory). Forwards the click to Foundry's
       // built-in {{editor}} edit anchor so we don't reimplement editor
@@ -1376,11 +1377,27 @@ export class MajorCharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2
     });
   }
 
-  /** Flip the "use full body on scene" toggle. The fullbody-token-sync
-   *  hook picks up the change and rewrites prototypeToken + every
-   *  placed token across every scene. */
+  /** Flip the "use full body on scene" toggle. Legacy single-button
+   *  action; the new UI uses the segmented control + #setTokenMode
+   *  instead, but keeping this registered so older markup still works. */
   static async #toggleFullBodyToken() {
     const next = !this.actor.system?.bio?.useFullBodyToken;
+    if (next && !this.actor.system?.bio?.fullBodyUrl) {
+      ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.idcard.fullBodyToggleNoImage'));
+      return;
+    }
+    await this.actor.update({ 'system.bio.useFullBodyToken': next });
+  }
+
+  /** Segmented-control handler for the scene-token mode picker. Reads
+   *  the chosen mode from the button's data-mode attribute and writes
+   *  the boolean onto the actor; the fullbody-token-sync hook picks
+   *  up the change and rewrites prototypeToken + every placed token. */
+  static async #setTokenMode(event, target) {
+    const mode = target?.dataset?.mode;
+    if (mode !== 'portrait' && mode !== 'fullBody') return;
+    const next = mode === 'fullBody';
+    if (next === !!this.actor.system?.bio?.useFullBodyToken) return;
     if (next && !this.actor.system?.bio?.fullBodyUrl) {
       ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.idcard.fullBodyToggleNoImage'));
       return;

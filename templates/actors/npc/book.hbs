@@ -110,17 +110,23 @@
               {{/if}}
               <div class="dossier-npc-fullbody__meta">
                 <p class="dossier-npc-fullbody__hint">{{localize "GOODSOCIETY.idcard.fullBodyNpcHint"}}</p>
-                <button type="button"
-                        class="gs-btn gs-btn--ghost gs-btn--sm gs-fullbody-toggle{{#if useFullBodyToken}} is-on{{/if}}"
-                        data-action="toggleFullBodyToken"
-                        {{#unless fullBodyUrl}}disabled{{/unless}}
-                        aria-pressed="{{#if useFullBodyToken}}true{{else}}false{{/if}}">
-                  {{#if useFullBodyToken}}
-                    {{localize "GOODSOCIETY.idcard.fullBodyToggleOn"}}
-                  {{else}}
-                    {{localize "GOODSOCIETY.idcard.fullBodyToggleOff"}}
-                  {{/if}}
-                </button>
+                <div class="gs-token-mode" role="group" aria-label="{{localize 'GOODSOCIETY.tokenMode.label'}}">
+                  <span class="gs-token-mode__label">{{localize "GOODSOCIETY.tokenMode.label"}}</span>
+                  <div class="gs-token-mode__group">
+                    <button type="button"
+                            class="gs-token-mode__btn{{#unless useFullBodyToken}} is-active{{/unless}}"
+                            data-action="setTokenMode"
+                            data-mode="portrait">{{localize "GOODSOCIETY.tokenMode.portrait"}}</button>
+                    <button type="button"
+                            class="gs-token-mode__btn{{#if useFullBodyToken}} is-active{{/if}}"
+                            data-action="setTokenMode"
+                            data-mode="fullBody"
+                            {{#unless fullBodyUrl}}disabled{{/unless}}>{{localize "GOODSOCIETY.tokenMode.fullBody"}}</button>
+                  </div>
+                  <p class="gs-token-mode__hint">
+                    {{#if fullBodyUrl}}{{localize "GOODSOCIETY.tokenMode.hint"}}{{else}}{{localize "GOODSOCIETY.tokenMode.hintNoImage"}}{{/if}}
+                  </p>
+                </div>
               </div>
             </div>
           </section>

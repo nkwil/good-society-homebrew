@@ -2334,7 +2334,7 @@
       "fullBodyHint": "Choose or upload full-body artwork",
       "fullBodyClear": "Remove the full-body artwork",
       "fullBodyLabel": "Full-body artwork",
-      "fullBodyNpcHint": "Upload a standing sprite, then toggle it on to replace the circular token on the scene.",
+      "fullBodyNpcHint": "Upload a standing sprite, then pick how this character appears on scene tokens below.",
       "fullBodyToggleOn": "Using full body on scene",
       "fullBodyToggleOff": "Use full body on scene",
       "fullBodyToggleNoImage": "Upload a full-body image first.",
@@ -2353,6 +2353,13 @@
       "mechanics": "Reputation, tokens & conflicts",
       "toDetails": "Description & impressions",
       "details": "Description, impressions & scene"
+    },
+    "tokenMode": {
+      "label": "Scene token",
+      "portrait": "Portrait",
+      "fullBody": "Full body",
+      "hint": "Click to switch how this character appears on scenes.",
+      "hintNoImage": "Upload a full-body image above to enable the \"Full body\" option."
     },
     "chapters": {
       "windowTitle": "The Chapter Book",

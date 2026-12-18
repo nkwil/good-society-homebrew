@@ -63,6 +63,7 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       pickFullBody: ConnectionSheet.#pickFullBody,
       clearFullBody: ConnectionSheet.#clearFullBody,
       toggleFullBodyToken: ConnectionSheet.#toggleFullBodyToken,
+      setTokenMode:        ConnectionSheet.#setTokenMode,
       toggleMechanics: ConnectionSheet.#toggleMechanics,
       addPersona: ConnectionSheet.#addPersona,
       switchPersona: ConnectionSheet.#switchPersona,
@@ -346,10 +347,21 @@ export class ConnectionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
   }
 
-  /** Flip the VN-token toggle. The fullbody-token-sync hook picks up
-   *  the change and rewrites prototypeToken + every placed token. */
+  /** Legacy single-button toggle; segmented control uses #setTokenMode. */
   static async #toggleFullBodyToken() {
     const next = !this.actor.system?.bio?.useFullBodyToken;
+    if (next && !this.actor.system?.bio?.fullBodyUrl) {
+      ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.idcard.fullBodyToggleNoImage'));
+      return;
+    }
+    await this.actor.update({ 'system.bio.useFullBodyToken': next });
+  }
+
+  static async #setTokenMode(event, target) {
+    const mode = target?.dataset?.mode;
+    if (mode !== 'portrait' && mode !== 'fullBody') return;
+    const next = mode === 'fullBody';
+    if (next === !!this.actor.system?.bio?.useFullBodyToken) return;
     if (next && !this.actor.system?.bio?.fullBodyUrl) {
       ui.notifications?.warn(game.i18n.localize('GOODSOCIETY.idcard.fullBodyToggleNoImage'));
       return;
