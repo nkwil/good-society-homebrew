@@ -2311,7 +2311,6 @@
       },
       "emptyGM": "No characters yet. Open an NPC, Connection, or Major sheet and the cast fills in automatically.",
       "emptyPlayer": "No characters yet. Your GM will introduce them as you meet them.",
-      "familyHeader": "House of {name}",
       "unaffiliated": "Unaffiliated"
     },
     "eventCommandCenter": {

@@ -272,11 +272,13 @@ export class CastOfCharactersApp extends HandlebarsApplicationMixin(ApplicationV
     const groups = familyIds
       .map(fid => {
         const family = families.get(fid);
+        // Use the family's own name verbatim — some are Houses, some
+        // are guilds, some are clubs or circles. Don't frame the name.
         const name = family.system?.familyName || family.name;
         const motto = family.system?.crest?.motto ?? '';
         const initial = (name?.[0] ?? '?').toUpperCase();
         return buildSection(
-          game.i18n.format('GOODSOCIETY.castOfCharacters.familyHeader', { name }),
+          name,
           byFamily.get(fid),
           { key: `family-${fid}`, subtitle: motto, crestInitial: initial },
         );
