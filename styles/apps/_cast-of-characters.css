@@ -13,6 +13,16 @@
  * card body itself, letterpress-precise type, generous padding.
  */
 
+/* The ApplicationV2 window body (.window-content) defaults to overflow:
+ * hidden, so without a scroll container the Connections + NPC sections
+ * below the Majors section get clipped out of view in worlds with any
+ * meaningful number of cast actors. Scoping the scroll to this app
+ * only (not a blanket rule on .window-content) keeps every other GS
+ * window layout untouched. */
+#gs-cast-of-characters .window-content {
+  overflow-y: auto;
+}
+
 .gs-cast__wrap {
   display: flex;
   flex-direction: column;
